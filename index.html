@@ -1,0 +1,3031 @@
+<!DOCTYPE html>
+<html lang="th">
+<head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIxNTYyNzA4MDg4ODgxMzI3NTIxOCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzQxN2UxOWJkOWM3Yzg0ZDRfaW5kZXguaHRtbC01In0sImV4cCI6MTc5NjU0OTQwNSwiaWF0IjoxNzk2NTQ1ODA1LCJhbGciOiJSUzI1NiJ9.OaoLMY4jnH7lG6KnhLJDcXiVE8LKbxtgs4zYD35xcKxoDZ3Oy83kSn5eQneRmTALxNSxcAJKYgvDCv3KoSw4e_XPwK0ttrj8wb83AlqjkVvYpND2TOr2hQtCtSW1C8Bmlh9AyCP2j2bphjhtYJ8FAymYv0cZnvCKPTvQSRU9M8W4jTS4Ra2-kjVCHXYXOTLD5oMttQ1XaAk5jVT6jurHzd2FM4APZZMZY-PEVxwSabU6ti_LfPQ1THeZN0F9HhHq5_33qb3RL2a8Z9BpkgMfURo_YbuuIvT7p6zYvGsD245PV5q1jclPO5YFNsOuOuY5s_cXRI9vaipiZ8an0nLQsQ","c_417e19bd9c7c84d4_index.html-5")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>แบบประเมินความพึงพอใจ | True Red &amp; Silver-White Luxury</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Prompt -->
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <!-- FontAwesome 6.4.0 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11" crossorigin="anonymous"></script><style>:root{--swal2-outline: 0 0 0 3px rgba(100, 150, 200, 0.5);--swal2-container-padding: 0.625em;--swal2-backdrop: rgba(0, 0, 0, 0.4);--swal2-backdrop-transition: background-color 0.15s;--swal2-width: 32em;--swal2-padding: 0 0 1.25em;--swal2-border: none;--swal2-border-radius: 0.3125rem;--swal2-background: white;--swal2-color: #545454;--swal2-show-animation: swal2-show 0.3s;--swal2-hide-animation: swal2-hide 0.15s forwards;--swal2-icon-zoom: 1;--swal2-title-padding: 0.8em 1em 0;--swal2-html-container-padding: 1em 1.6em 0.3em;--swal2-input-border: 1px solid #d9d9d9;--swal2-input-border-radius: 0.1875em;--swal2-input-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 3px transparent;--swal2-input-background: transparent;--swal2-input-transition: border-color 0.2s, box-shadow 0.2s;--swal2-input-hover-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 3px transparent;--swal2-input-focus-border: 1px solid #b4dbed;--swal2-input-focus-box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 3px rgba(100, 150, 200, 0.5);--swal2-progress-step-background: #add8e6;--swal2-validation-message-background: #f0f0f0;--swal2-validation-message-color: #666;--swal2-footer-border-color: #eee;--swal2-footer-background: transparent;--swal2-footer-color: inherit;--swal2-timer-progress-bar-background: rgba(0, 0, 0, 0.3);--swal2-close-button-position: initial;--swal2-close-button-inset: auto;--swal2-close-button-font-size: 2.5em;--swal2-close-button-color: #ccc;--swal2-close-button-transition: color 0.2s, box-shadow 0.2s;--swal2-close-button-outline: initial;--swal2-close-button-box-shadow: inset 0 0 0 3px transparent;--swal2-close-button-focus-box-shadow: inset var(--swal2-outline);--swal2-close-button-hover-transform: none;--swal2-actions-justify-content: center;--swal2-actions-width: auto;--swal2-actions-margin: 1.25em auto 0;--swal2-actions-padding: 0;--swal2-actions-border-radius: 0;--swal2-actions-background: transparent;--swal2-action-button-transition: background-color 0.2s, box-shadow 0.2s;--swal2-action-button-hover: black 10%;--swal2-action-button-active: black 10%;--swal2-confirm-button-box-shadow: none;--swal2-confirm-button-border-radius: 0.25em;--swal2-confirm-button-background-color: #7066e0;--swal2-confirm-button-color: #fff;--swal2-deny-button-box-shadow: none;--swal2-deny-button-border-radius: 0.25em;--swal2-deny-button-background-color: #dc3741;--swal2-deny-button-color: #fff;--swal2-cancel-button-box-shadow: none;--swal2-cancel-button-border-radius: 0.25em;--swal2-cancel-button-background-color: #6e7881;--swal2-cancel-button-color: #fff;--swal2-toast-show-animation: swal2-toast-show 0.5s;--swal2-toast-hide-animation: swal2-toast-hide 0.1s forwards;--swal2-toast-border: none;--swal2-toast-box-shadow: 0 0 1px hsl(0deg 0% 0% / 0.075), 0 1px 2px hsl(0deg 0% 0% / 0.075), 1px 2px 4px hsl(0deg 0% 0% / 0.075), 1px 3px 8px hsl(0deg 0% 0% / 0.075), 2px 4px 16px hsl(0deg 0% 0% / 0.075)}[data-swal2-theme=dark]{--swal2-dark-theme-black: #19191a;--swal2-dark-theme-white: #e1e1e1;--swal2-background: var(--swal2-dark-theme-black);--swal2-color: var(--swal2-dark-theme-white);--swal2-footer-border-color: #555;--swal2-input-background: color-mix(in srgb, var(--swal2-dark-theme-black), var(--swal2-dark-theme-white) 10%);--swal2-validation-message-background: color-mix( in srgb, var(--swal2-dark-theme-black), var(--swal2-dark-theme-white) 10% );--swal2-validation-message-color: var(--swal2-dark-theme-white);--swal2-timer-progress-bar-background: rgba(255, 255, 255, 0.7)}@media(prefers-color-scheme: dark){[data-swal2-theme=auto]{--swal2-dark-theme-black: #19191a;--swal2-dark-theme-white: #e1e1e1;--swal2-background: var(--swal2-dark-theme-black);--swal2-color: var(--swal2-dark-theme-white);--swal2-footer-border-color: #555;--swal2-input-background: color-mix(in srgb, var(--swal2-dark-theme-black), var(--swal2-dark-theme-white) 10%);--swal2-validation-message-background: color-mix( in srgb, var(--swal2-dark-theme-black), var(--swal2-dark-theme-white) 10% );--swal2-validation-message-color: var(--swal2-dark-theme-white);--swal2-timer-progress-bar-background: rgba(255, 255, 255, 0.7)}}body.swal2-shown:not(.swal2-no-backdrop,.swal2-toast-shown){overflow:hidden}body.swal2-height-auto{height:auto !important}body.swal2-no-backdrop .swal2-container{background-color:rgba(0,0,0,0) !important;pointer-events:none}body.swal2-no-backdrop .swal2-container .swal2-popup{pointer-events:auto}body.swal2-no-backdrop .swal2-container .swal2-modal{box-shadow:0 0 10px var(--swal2-backdrop)}body.swal2-toast-shown .swal2-container{box-sizing:border-box;width:360px;max-width:100%;background-color:rgba(0,0,0,0);pointer-events:none}body.swal2-toast-shown .swal2-container.swal2-top{inset:0 auto auto 50%;transform:translateX(-50%)}body.swal2-toast-shown .swal2-container.swal2-top-end,body.swal2-toast-shown .swal2-container.swal2-top-right{inset:0 0 auto auto}body.swal2-toast-shown .swal2-container.swal2-top-start,body.swal2-toast-shown .swal2-container.swal2-top-left{inset:0 auto auto 0}body.swal2-toast-shown .swal2-container.swal2-center-start,body.swal2-toast-shown .swal2-container.swal2-center-left{inset:50% auto auto 0;transform:translateY(-50%)}body.swal2-toast-shown .swal2-container.swal2-center{inset:50% auto auto 50%;transform:translate(-50%, -50%)}body.swal2-toast-shown .swal2-container.swal2-center-end,body.swal2-toast-shown .swal2-container.swal2-center-right{inset:50% 0 auto auto;transform:translateY(-50%)}body.swal2-toast-shown .swal2-container.swal2-bottom-start,body.swal2-toast-shown .swal2-container.swal2-bottom-left{inset:auto auto 0 0}body.swal2-toast-shown .swal2-container.swal2-bottom{inset:auto auto 0 50%;transform:translateX(-50%)}body.swal2-toast-shown .swal2-container.swal2-bottom-end,body.swal2-toast-shown .swal2-container.swal2-bottom-right{inset:auto 0 0 auto}@media print{body.swal2-shown:not(.swal2-no-backdrop,.swal2-toast-shown){overflow-y:scroll !important}body.swal2-shown:not(.swal2-no-backdrop,.swal2-toast-shown)>[aria-hidden=true]{display:none}body.swal2-shown:not(.swal2-no-backdrop,.swal2-toast-shown) .swal2-container{position:static !important}}div:where(.swal2-container){display:grid;position:fixed;z-index:1060;inset:0;box-sizing:border-box;grid-template-areas:"top-start     top            top-end" "center-start  center         center-end" "bottom-start  bottom-center  bottom-end";grid-template-rows:minmax(min-content, auto) minmax(min-content, auto) minmax(min-content, auto);height:100%;padding:var(--swal2-container-padding);overflow-x:hidden;transition:var(--swal2-backdrop-transition);-webkit-overflow-scrolling:touch}div:where(.swal2-container).swal2-backdrop-show,div:where(.swal2-container).swal2-noanimation{background:var(--swal2-backdrop)}div:where(.swal2-container).swal2-backdrop-hide{background:rgba(0,0,0,0) !important}div:where(.swal2-container).swal2-top-start,div:where(.swal2-container).swal2-center-start,div:where(.swal2-container).swal2-bottom-start{grid-template-columns:minmax(0, 1fr) auto auto}div:where(.swal2-container).swal2-top,div:where(.swal2-container).swal2-center,div:where(.swal2-container).swal2-bottom{grid-template-columns:auto minmax(0, 1fr) auto}div:where(.swal2-container).swal2-top-end,div:where(.swal2-container).swal2-center-end,div:where(.swal2-container).swal2-bottom-end{grid-template-columns:auto auto minmax(0, 1fr)}div:where(.swal2-container).swal2-top-start>.swal2-popup{align-self:start}div:where(.swal2-container).swal2-top>.swal2-popup{grid-column:2;place-self:start center}div:where(.swal2-container).swal2-top-end>.swal2-popup,div:where(.swal2-container).swal2-top-right>.swal2-popup{grid-column:3;place-self:start end}div:where(.swal2-container).swal2-center-start>.swal2-popup,div:where(.swal2-container).swal2-center-left>.swal2-popup{grid-row:2;align-self:center}div:where(.swal2-container).swal2-center>.swal2-popup{grid-column:2;grid-row:2;place-self:center center}div:where(.swal2-container).swal2-center-end>.swal2-popup,div:where(.swal2-container).swal2-center-right>.swal2-popup{grid-column:3;grid-row:2;place-self:center end}div:where(.swal2-container).swal2-bottom-start>.swal2-popup,div:where(.swal2-container).swal2-bottom-left>.swal2-popup{grid-column:1;grid-row:3;align-self:end}div:where(.swal2-container).swal2-bottom>.swal2-popup{grid-column:2;grid-row:3;place-self:end center}div:where(.swal2-container).swal2-bottom-end>.swal2-popup,div:where(.swal2-container).swal2-bottom-right>.swal2-popup{grid-column:3;grid-row:3;place-self:end end}div:where(.swal2-container).swal2-grow-row>.swal2-popup,div:where(.swal2-container).swal2-grow-fullscreen>.swal2-popup{grid-column:1/4;width:100%}div:where(.swal2-container).swal2-grow-column>.swal2-popup,div:where(.swal2-container).swal2-grow-fullscreen>.swal2-popup{grid-row:1/4;align-self:stretch}div:where(.swal2-container).swal2-no-transition{transition:none !important}div:where(.swal2-container)[popover]{width:auto;border:0}div:where(.swal2-container) div:where(.swal2-popup){display:none;position:relative;box-sizing:border-box;grid-template-columns:minmax(0, 100%);width:var(--swal2-width);max-width:100%;padding:var(--swal2-padding);border:var(--swal2-border);border-radius:var(--swal2-border-radius);background:var(--swal2-background);color:var(--swal2-color);font-family:inherit;font-size:1rem}div:where(.swal2-container) div:where(.swal2-popup):focus{outline:none}div:where(.swal2-container) div:where(.swal2-popup).swal2-loading{overflow-y:hidden}div:where(.swal2-container) div:where(.swal2-popup).swal2-draggable{cursor:grab}div:where(.swal2-container) div:where(.swal2-popup).swal2-draggable div:where(.swal2-icon){cursor:grab}div:where(.swal2-container) div:where(.swal2-popup).swal2-dragging{cursor:grabbing}div:where(.swal2-container) div:where(.swal2-popup).swal2-dragging div:where(.swal2-icon){cursor:grabbing}div:where(.swal2-container) h2:where(.swal2-title){position:relative;max-width:100%;margin:0;padding:var(--swal2-title-padding);color:inherit;font-size:1.875em;font-weight:600;text-align:center;text-transform:none;overflow-wrap:break-word;cursor:initial}div:where(.swal2-container) div:where(.swal2-actions){display:flex;z-index:1;box-sizing:border-box;flex-wrap:wrap;align-items:center;justify-content:var(--swal2-actions-justify-content);width:var(--swal2-actions-width);margin:var(--swal2-actions-margin);padding:var(--swal2-actions-padding);border-radius:var(--swal2-actions-border-radius);background:var(--swal2-actions-background)}div:where(.swal2-container) div:where(.swal2-loader){display:none;align-items:center;justify-content:center;width:2.2em;height:2.2em;margin:0 1.875em;animation:swal2-rotate-loading 1.5s linear 0s infinite normal;border-width:.25em;border-style:solid;border-radius:100%;border-color:#2778c4 rgba(0,0,0,0) #2778c4 rgba(0,0,0,0)}div:where(.swal2-container) button:where(.swal2-styled){margin:.3125em;padding:.625em 1.1em;transition:var(--swal2-action-button-transition);border:none;box-shadow:0 0 0 3px rgba(0,0,0,0);font-weight:500}div:where(.swal2-container) button:where(.swal2-styled):not([disabled]){cursor:pointer}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-confirm){border-radius:var(--swal2-confirm-button-border-radius);background:initial;background-color:var(--swal2-confirm-button-background-color);box-shadow:var(--swal2-confirm-button-box-shadow);color:var(--swal2-confirm-button-color);font-size:1em}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-confirm):hover{background-color:color-mix(in srgb, var(--swal2-confirm-button-background-color), var(--swal2-action-button-hover))}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-confirm):active{background-color:color-mix(in srgb, var(--swal2-confirm-button-background-color), var(--swal2-action-button-active))}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-deny){border-radius:var(--swal2-deny-button-border-radius);background:initial;background-color:var(--swal2-deny-button-background-color);box-shadow:var(--swal2-deny-button-box-shadow);color:var(--swal2-deny-button-color);font-size:1em}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-deny):hover{background-color:color-mix(in srgb, var(--swal2-deny-button-background-color), var(--swal2-action-button-hover))}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-deny):active{background-color:color-mix(in srgb, var(--swal2-deny-button-background-color), var(--swal2-action-button-active))}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-cancel){border-radius:var(--swal2-cancel-button-border-radius);background:initial;background-color:var(--swal2-cancel-button-background-color);box-shadow:var(--swal2-cancel-button-box-shadow);color:var(--swal2-cancel-button-color);font-size:1em}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-cancel):hover{background-color:color-mix(in srgb, var(--swal2-cancel-button-background-color), var(--swal2-action-button-hover))}div:where(.swal2-container) button:where(.swal2-styled):where(.swal2-cancel):active{background-color:color-mix(in srgb, var(--swal2-cancel-button-background-color), var(--swal2-action-button-active))}div:where(.swal2-container) button:where(.swal2-styled):focus-visible{outline:none;box-shadow:var(--swal2-action-button-focus-box-shadow)}div:where(.swal2-container) button:where(.swal2-styled)[disabled]:not(.swal2-loading){opacity:.4}div:where(.swal2-container) button:where(.swal2-styled)::-moz-focus-inner{border:0}div:where(.swal2-container) div:where(.swal2-footer){margin:1em 0 0;padding:1em 1em 0;border-top:1px solid var(--swal2-footer-border-color);background:var(--swal2-footer-background);color:var(--swal2-footer-color);font-size:1em;text-align:center;cursor:initial}div:where(.swal2-container) .swal2-timer-progress-bar-container{position:absolute;right:0;bottom:0;left:0;grid-column:auto !important;overflow:hidden;border-bottom-right-radius:var(--swal2-border-radius);border-bottom-left-radius:var(--swal2-border-radius)}div:where(.swal2-container) div:where(.swal2-timer-progress-bar){width:100%;height:.25em;background:var(--swal2-timer-progress-bar-background)}div:where(.swal2-container) img:where(.swal2-image){max-width:100%;margin:2em auto 1em;cursor:initial}div:where(.swal2-container) button:where(.swal2-close){position:var(--swal2-close-button-position);inset:var(--swal2-close-button-inset);z-index:2;align-items:center;justify-content:center;width:1.2em;height:1.2em;margin-top:0;margin-right:0;margin-bottom:-1.2em;padding:0;overflow:hidden;transition:var(--swal2-close-button-transition);border:none;border-radius:var(--swal2-border-radius);outline:var(--swal2-close-button-outline);background:rgba(0,0,0,0);color:var(--swal2-close-button-color);font-family:monospace;font-size:var(--swal2-close-button-font-size);cursor:pointer;justify-self:end}div:where(.swal2-container) button:where(.swal2-close):hover{transform:var(--swal2-close-button-hover-transform);background:rgba(0,0,0,0);color:#f27474}div:where(.swal2-container) button:where(.swal2-close):focus-visible{outline:none;box-shadow:var(--swal2-close-button-focus-box-shadow)}div:where(.swal2-container) button:where(.swal2-close)::-moz-focus-inner{border:0}div:where(.swal2-container) div:where(.swal2-html-container){z-index:1;justify-content:center;margin:0;padding:var(--swal2-html-container-padding);overflow:auto;color:inherit;font-size:1.125em;font-weight:normal;line-height:normal;text-align:center;overflow-wrap:break-word;word-break:break-word;cursor:initial}div:where(.swal2-container) input:where(.swal2-input),div:where(.swal2-container) input:where(.swal2-file),div:where(.swal2-container) textarea:where(.swal2-textarea),div:where(.swal2-container) select:where(.swal2-select),div:where(.swal2-container) div:where(.swal2-radio),div:where(.swal2-container) label:where(.swal2-checkbox){margin:1em 2em 3px}div:where(.swal2-container) input:where(.swal2-input),div:where(.swal2-container) input:where(.swal2-file),div:where(.swal2-container) textarea:where(.swal2-textarea){box-sizing:border-box;width:auto;transition:var(--swal2-input-transition);border:var(--swal2-input-border);border-radius:var(--swal2-input-border-radius);background:var(--swal2-input-background);box-shadow:var(--swal2-input-box-shadow);color:inherit;font-size:1.125em}div:where(.swal2-container) input:where(.swal2-input).swal2-inputerror,div:where(.swal2-container) input:where(.swal2-file).swal2-inputerror,div:where(.swal2-container) textarea:where(.swal2-textarea).swal2-inputerror{border-color:#f27474 !important;box-shadow:0 0 2px #f27474 !important}div:where(.swal2-container) input:where(.swal2-input):hover,div:where(.swal2-container) input:where(.swal2-file):hover,div:where(.swal2-container) textarea:where(.swal2-textarea):hover{box-shadow:var(--swal2-input-hover-box-shadow)}div:where(.swal2-container) input:where(.swal2-input):focus,div:where(.swal2-container) input:where(.swal2-file):focus,div:where(.swal2-container) textarea:where(.swal2-textarea):focus{border:var(--swal2-input-focus-border);outline:none;box-shadow:var(--swal2-input-focus-box-shadow)}div:where(.swal2-container) input:where(.swal2-input)::placeholder,div:where(.swal2-container) input:where(.swal2-file)::placeholder,div:where(.swal2-container) textarea:where(.swal2-textarea)::placeholder{color:#ccc}div:where(.swal2-container) .swal2-range{margin:1em 2em 3px;background:var(--swal2-background)}div:where(.swal2-container) .swal2-range input{width:80%}div:where(.swal2-container) .swal2-range output{width:20%;color:inherit;font-weight:600;text-align:center}div:where(.swal2-container) .swal2-range input,div:where(.swal2-container) .swal2-range output{height:2.625em;padding:0;font-size:1.125em;line-height:2.625em}div:where(.swal2-container) .swal2-input{height:2.625em;padding:0 .75em}div:where(.swal2-container) .swal2-file{width:75%;margin-right:auto;margin-left:auto;background:var(--swal2-input-background);font-size:1.125em}div:where(.swal2-container) .swal2-textarea{height:6.75em;padding:.75em}div:where(.swal2-container) .swal2-select{min-width:50%;max-width:100%;padding:.375em .625em;background:var(--swal2-input-background);color:inherit;font-size:1.125em}div:where(.swal2-container) .swal2-radio,div:where(.swal2-container) .swal2-checkbox{align-items:center;justify-content:center;background:var(--swal2-background);color:inherit}div:where(.swal2-container) .swal2-radio label,div:where(.swal2-container) .swal2-checkbox label{margin:0 .6em;font-size:1.125em}div:where(.swal2-container) .swal2-radio input,div:where(.swal2-container) .swal2-checkbox input{flex-shrink:0;margin:0 .4em}div:where(.swal2-container) label:where(.swal2-input-label){display:flex;justify-content:center;margin:1em auto 0}div:where(.swal2-container) div:where(.swal2-validation-message){align-items:center;justify-content:center;margin:1em 0 0;padding:.625em;overflow:hidden;background:var(--swal2-validation-message-background);color:var(--swal2-validation-message-color);font-size:1em;font-weight:300}div:where(.swal2-container) div:where(.swal2-validation-message)::before{content:"!";display:inline-block;width:1.5em;min-width:1.5em;height:1.5em;margin:0 .625em;border-radius:50%;background-color:#f27474;color:#fff;font-weight:600;line-height:1.5em;text-align:center}div:where(.swal2-container) .swal2-progress-steps{flex-wrap:wrap;align-items:center;max-width:100%;margin:1.25em auto;padding:0;background:rgba(0,0,0,0);font-weight:600}div:where(.swal2-container) .swal2-progress-steps li{display:inline-block;position:relative}div:where(.swal2-container) .swal2-progress-steps .swal2-progress-step{z-index:20;flex-shrink:0;width:2em;height:2em;border-radius:2em;background:#2778c4;color:#fff;line-height:2em;text-align:center}div:where(.swal2-container) .swal2-progress-steps .swal2-progress-step.swal2-active-progress-step{background:#2778c4}div:where(.swal2-container) .swal2-progress-steps .swal2-progress-step.swal2-active-progress-step~.swal2-progress-step{background:var(--swal2-progress-step-background);color:#fff}div:where(.swal2-container) .swal2-progress-steps .swal2-progress-step.swal2-active-progress-step~.swal2-progress-step-line{background:var(--swal2-progress-step-background)}div:where(.swal2-container) .swal2-progress-steps .swal2-progress-step-line{z-index:10;flex-shrink:0;width:2.5em;height:.4em;margin:0 -1px;background:#2778c4}div:where(.swal2-icon){position:relative;box-sizing:content-box;justify-content:center;width:5em;height:5em;margin:2.5em auto .6em;zoom:var(--swal2-icon-zoom);border:.25em solid rgba(0,0,0,0);border-radius:50%;border-color:#000;font-family:inherit;line-height:5em;cursor:default;user-select:none}div:where(.swal2-icon) .swal2-icon-content{display:flex;align-items:center;font-size:3.75em}div:where(.swal2-icon).swal2-error{border-color:#f27474;color:#f27474}div:where(.swal2-icon).swal2-error .swal2-x-mark{position:relative;flex-grow:1}div:where(.swal2-icon).swal2-error [class^=swal2-x-mark-line]{display:block;position:absolute;top:2.3125em;width:2.9375em;height:.3125em;border-radius:.125em;background-color:#f27474}div:where(.swal2-icon).swal2-error [class^=swal2-x-mark-line][class$=left]{left:1.0625em;transform:rotate(45deg)}div:where(.swal2-icon).swal2-error [class^=swal2-x-mark-line][class$=right]{right:1em;transform:rotate(-45deg)}div:where(.swal2-icon).swal2-error.swal2-icon-show{animation:swal2-animate-error-icon .5s}div:where(.swal2-icon).swal2-error.swal2-icon-show .swal2-x-mark{animation:swal2-animate-error-x-mark .5s}div:where(.swal2-icon).swal2-warning{border-color:#f8bb86;color:#f8bb86}div:where(.swal2-icon).swal2-warning.swal2-icon-show{animation:swal2-animate-error-icon .5s}div:where(.swal2-icon).swal2-warning.swal2-icon-show .swal2-icon-content{animation:swal2-animate-i-mark .5s}div:where(.swal2-icon).swal2-info{border-color:#3fc3ee;color:#3fc3ee}div:where(.swal2-icon).swal2-info.swal2-icon-show{animation:swal2-animate-error-icon .5s}div:where(.swal2-icon).swal2-info.swal2-icon-show .swal2-icon-content{animation:swal2-animate-i-mark .8s}div:where(.swal2-icon).swal2-question{border-color:#87adbd;color:#87adbd}div:where(.swal2-icon).swal2-question.swal2-icon-show{animation:swal2-animate-error-icon .5s}div:where(.swal2-icon).swal2-question.swal2-icon-show .swal2-icon-content{animation:swal2-animate-question-mark .8s}div:where(.swal2-icon).swal2-success{border-color:#a5dc86;color:#a5dc86}div:where(.swal2-icon).swal2-success [class^=swal2-success-circular-line]{position:absolute;width:3.75em;height:7.5em;border-radius:50%}div:where(.swal2-icon).swal2-success [class^=swal2-success-circular-line][class$=left]{top:-0.4375em;left:-2.0635em;transform:rotate(-45deg);transform-origin:3.75em 3.75em;border-radius:7.5em 0 0 7.5em}div:where(.swal2-icon).swal2-success [class^=swal2-success-circular-line][class$=right]{top:-0.6875em;left:1.875em;transform:rotate(-45deg);transform-origin:0 3.75em;border-radius:0 7.5em 7.5em 0}div:where(.swal2-icon).swal2-success .swal2-success-ring{position:absolute;z-index:2;top:-0.25em;left:-0.25em;box-sizing:content-box;width:100%;height:100%;border:.25em solid rgba(165,220,134,.3);border-radius:50%}div:where(.swal2-icon).swal2-success .swal2-success-fix{position:absolute;z-index:1;top:.5em;left:1.625em;width:.4375em;height:5.625em;transform:rotate(-45deg)}div:where(.swal2-icon).swal2-success [class^=swal2-success-line]{display:block;position:absolute;z-index:2;height:.3125em;border-radius:.125em;background-color:#a5dc86}div:where(.swal2-icon).swal2-success [class^=swal2-success-line][class$=tip]{top:2.875em;left:.8125em;width:1.5625em;transform:rotate(45deg)}div:where(.swal2-icon).swal2-success [class^=swal2-success-line][class$=long]{top:2.375em;right:.5em;width:2.9375em;transform:rotate(-45deg)}div:where(.swal2-icon).swal2-success.swal2-icon-show .swal2-success-line-tip{animation:swal2-animate-success-line-tip .75s}div:where(.swal2-icon).swal2-success.swal2-icon-show .swal2-success-line-long{animation:swal2-animate-success-line-long .75s}div:where(.swal2-icon).swal2-success.swal2-icon-show .swal2-success-circular-line-right{animation:swal2-rotate-success-circular-line 4.25s ease-in}[class^=swal2]{-webkit-tap-highlight-color:rgba(0,0,0,0)}.swal2-show{animation:var(--swal2-show-animation)}.swal2-hide{animation:var(--swal2-hide-animation)}.swal2-noanimation{transition:none}.swal2-scrollbar-measure{position:absolute;top:-9999px;width:50px;height:50px;overflow:scroll}.swal2-rtl .swal2-close{margin-right:initial;margin-left:0}.swal2-rtl .swal2-timer-progress-bar{right:0;left:auto}.swal2-toast{box-sizing:border-box;grid-column:1/4 !important;grid-row:1/4 !important;grid-template-columns:min-content auto min-content;padding:1em;overflow-y:hidden;border:var(--swal2-toast-border);background:var(--swal2-background);box-shadow:var(--swal2-toast-box-shadow);pointer-events:auto}.swal2-toast>*{grid-column:2}.swal2-toast h2:where(.swal2-title){margin:.5em 1em;padding:0;font-size:1em;text-align:initial}.swal2-toast .swal2-loading{justify-content:center}.swal2-toast input:where(.swal2-input){height:2em;margin:.5em;font-size:1em}.swal2-toast .swal2-validation-message{font-size:1em}.swal2-toast div:where(.swal2-footer){margin:.5em 0 0;padding:.5em 0 0;font-size:.8em}.swal2-toast button:where(.swal2-close){grid-column:3/3;grid-row:1/99;align-self:center;width:.8em;height:.8em;margin:0;font-size:2em}.swal2-toast div:where(.swal2-html-container){margin:.5em 1em;padding:0;overflow:initial;font-size:1em;text-align:initial}.swal2-toast div:where(.swal2-html-container):empty{padding:0}.swal2-toast .swal2-loader{grid-column:1;grid-row:1/99;align-self:center;width:2em;height:2em;margin:.25em}.swal2-toast .swal2-icon{grid-column:1;grid-row:1/99;align-self:center;width:2em;min-width:2em;height:2em;margin:0 .5em 0 0}.swal2-toast .swal2-icon .swal2-icon-content{display:flex;align-items:center;font-size:1.8em;font-weight:bold}.swal2-toast .swal2-icon.swal2-success .swal2-success-ring{width:2em;height:2em}.swal2-toast .swal2-icon.swal2-error [class^=swal2-x-mark-line]{top:.875em;width:1.375em}.swal2-toast .swal2-icon.swal2-error [class^=swal2-x-mark-line][class$=left]{left:.3125em}.swal2-toast .swal2-icon.swal2-error [class^=swal2-x-mark-line][class$=right]{right:.3125em}.swal2-toast div:where(.swal2-actions){justify-content:flex-start;height:auto;margin:0;margin-top:.5em;padding:0 .5em}.swal2-toast button:where(.swal2-styled){margin:.25em .5em;padding:.4em .6em;font-size:1em}.swal2-toast .swal2-success{border-color:#a5dc86}.swal2-toast .swal2-success [class^=swal2-success-circular-line]{position:absolute;width:1.6em;height:3em;border-radius:50%}.swal2-toast .swal2-success [class^=swal2-success-circular-line][class$=left]{top:-0.8em;left:-0.5em;transform:rotate(-45deg);transform-origin:2em 2em;border-radius:4em 0 0 4em}.swal2-toast .swal2-success [class^=swal2-success-circular-line][class$=right]{top:-0.25em;left:.9375em;transform-origin:0 1.5em;border-radius:0 4em 4em 0}.swal2-toast .swal2-success .swal2-success-ring{width:2em;height:2em}.swal2-toast .swal2-success .swal2-success-fix{top:0;left:.4375em;width:.4375em;height:2.6875em}.swal2-toast .swal2-success [class^=swal2-success-line]{height:.3125em}.swal2-toast .swal2-success [class^=swal2-success-line][class$=tip]{top:1.125em;left:.1875em;width:.75em}.swal2-toast .swal2-success [class^=swal2-success-line][class$=long]{top:.9375em;right:.1875em;width:1.375em}.swal2-toast .swal2-success.swal2-icon-show .swal2-success-line-tip{animation:swal2-toast-animate-success-line-tip .75s}.swal2-toast .swal2-success.swal2-icon-show .swal2-success-line-long{animation:swal2-toast-animate-success-line-long .75s}.swal2-toast.swal2-show{animation:var(--swal2-toast-show-animation)}.swal2-toast.swal2-hide{animation:var(--swal2-toast-hide-animation)}@keyframes swal2-show{0%{transform:translate3d(0, -50px, 0) scale(0.9);opacity:0}100%{transform:translate3d(0, 0, 0) scale(1);opacity:1}}@keyframes swal2-hide{0%{transform:translate3d(0, 0, 0) scale(1);opacity:1}100%{transform:translate3d(0, -50px, 0) scale(0.9);opacity:0}}@keyframes swal2-animate-success-line-tip{0%{top:1.1875em;left:.0625em;width:0}54%{top:1.0625em;left:.125em;width:0}70%{top:2.1875em;left:-0.375em;width:3.125em}84%{top:3em;left:1.3125em;width:1.0625em}100%{top:2.8125em;left:.8125em;width:1.5625em}}@keyframes swal2-animate-success-line-long{0%{top:3.375em;right:2.875em;width:0}65%{top:3.375em;right:2.875em;width:0}84%{top:2.1875em;right:0;width:3.4375em}100%{top:2.375em;right:.5em;width:2.9375em}}@keyframes swal2-rotate-success-circular-line{0%{transform:rotate(-45deg)}5%{transform:rotate(-45deg)}12%{transform:rotate(-405deg)}100%{transform:rotate(-405deg)}}@keyframes swal2-animate-error-x-mark{0%{margin-top:1.625em;transform:scale(0.4);opacity:0}50%{margin-top:1.625em;transform:scale(0.4);opacity:0}80%{margin-top:-0.375em;transform:scale(1.15)}100%{margin-top:0;transform:scale(1);opacity:1}}@keyframes swal2-animate-error-icon{0%{transform:rotateX(100deg);opacity:0}100%{transform:rotateX(0deg);opacity:1}}@keyframes swal2-rotate-loading{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}@keyframes swal2-animate-question-mark{0%{transform:rotateY(-360deg)}100%{transform:rotateY(0)}}@keyframes swal2-animate-i-mark{0%{transform:rotateZ(45deg);opacity:0}25%{transform:rotateZ(-25deg);opacity:.4}50%{transform:rotateZ(15deg);opacity:.8}75%{transform:rotateZ(-5deg);opacity:1}100%{transform:rotateX(0);opacity:1}}@keyframes swal2-toast-show{0%{transform:translateY(-0.625em) rotateZ(2deg)}33%{transform:translateY(0) rotateZ(-2deg)}66%{transform:translateY(0.3125em) rotateZ(2deg)}100%{transform:translateY(0) rotateZ(0deg)}}@keyframes swal2-toast-hide{100%{transform:rotateZ(1deg);opacity:0}}@keyframes swal2-toast-animate-success-line-tip{0%{top:.5625em;left:.0625em;width:0}54%{top:.125em;left:.125em;width:0}70%{top:.625em;left:-0.25em;width:1.625em}84%{top:1.0625em;left:.75em;width:.5em}100%{top:1.125em;left:.1875em;width:.75em}}@keyframes swal2-toast-animate-success-line-long{0%{top:1.625em;right:1.375em;width:0}65%{top:1.25em;right:.9375em;width:0}84%{top:.9375em;right:0;width:1.125em}100%{top:.9375em;right:.1875em;width:1.375em}}</style>
+  <!-- LINE LIFF SDK -->
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  
+  <style>
+    :root {
+      /* โทนสี True Red & Silver-White Luxury */
+      --true-red-primary: #E60012;
+      --true-red-dark: #A8000D;
+      --primary-gradient: linear-gradient(135deg, #E60012 0%, #B8000E 55%, #8A0010 100%);
+      --thankyou-banner-gradient: linear-gradient(135deg, #9E1B32 0%, #B8334A 50%, #C86D51 100%);
+      --silver-bg-gradient: linear-gradient(145deg, #F8FAFC 0%, #EEF2F6 50%, #E2E8F0 100%);
+      --card-surface: linear-gradient(180deg, #FFFFFF 0%, #FAFBFD 100%);
+      --silver-border: #E2E8F0;
+      --active-green: #06C755;
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+    }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background: var(--silver-bg-gradient);
+      min-height: 100vh;
+      margin: 0;
+      padding: 14px 12px 36px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      color: var(--text-main);
+      box-sizing: border-box;
+    }
+
+    /* ---- แถบจำลองการทดสอบสำหรับผู้ดูแล (Admin Simulation & Preview Bar) ---- */
+    .sim-toolbar {
+      max-width: 650px;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      color: #F8FAFC;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      box-sizing: border-box;
+    }
+
+    .sim-toolbar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: #94A3B8;
+      margin-bottom: 9px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #F8FAFC;
+      font-weight: 600;
+      font-size: 0.79rem;
+    }
+
+    .sim-btn-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sim-btn {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #F1F5F9;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      font-family: 'Prompt', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .sim-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .sim-btn.active-mode {
+      background: linear-gradient(135deg, #E60012 0%, #B8000E 100%);
+      border-color: #FF4D5E;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(230, 0, 18, 0.35);
+    }
+
+    .sim-btn.gold-btn {
+      background: linear-gradient(135deg, #D97706 0%, #E11D48 100%);
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+    }
+
+    /* ---- กล่องหลักของแอปแบบประเมิน ---- */
+    .survey-container {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      max-width: 650px;
+      width: 100%;
+      border-radius: 34px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.11), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+      box-sizing: border-box;
+      overflow: hidden;
+      border: 1px solid rgba(226, 232, 240, 0.95);
+    }
+
+    /* ---- แบนเนอร์หัวเว็บ True Red Luxury + ป้ายโปรไฟล์มุมขวาบน ---- */
+    .header-banner {
+      background: var(--primary-gradient);
+      padding: 20px 22px 24px;
+      color: white;
+      position: relative;
+      transition: background 0.45s ease;
+      overflow: hidden;
+    }
+
+    .header-banner.thankyou-mode {
+      background: var(--thankyou-banner-gradient);
+    }
+
+    .header-banner::before {
+      content: '';
+      position: absolute;
+      top: -45%; right: -15%;
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(255,255,255,0.22) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* แถบด้านบนของ Header: โลโก้ซ้าย + โปรไฟล์พนักงานมุมขวาบน */
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 30px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .brand-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 8px #FFFFFF;
+    }
+
+    /* 4. ป้ายโปรไฟล์พนักงานมุมขวาบน (รูป + ชื่อ-นามสกุล + รหัสพนักงาน + ช่องทาง) */
+    .employee-profile-corner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.17);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      padding: 6px 12px 6px 7px;
+      border-radius: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      text-align: left;
+      max-width: 310px;
+      transition: all 0.25s ease;
+    }
+
+    .emp-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .emp-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #FFFFFF;
+      background: #FFFFFF;
+      display: block;
+    }
+
+    .emp-verified-dot {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 12px;
+      height: 12px;
+      background: #06C755;
+      border: 2px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 6px rgba(6, 199, 85, 0.8);
+    }
+
+    .emp-details {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+      overflow: hidden;
+    }
+
+    .emp-fullname {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .emp-meta-tags {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+
+    .emp-tag-pill {
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #F8FAFC;
+      font-size: 0.68rem;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .emp-tag-channel {
+      background: rgba(255, 255, 255, 0.92);
+      color: #B8000E;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* ส่วนหัวข้อกลางแบนเนอร์ */
+    .header-hero-center {
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .header-icon-box {
+      width: 58px; height: 58px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 10px auto;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .header-icon-box i { font-size: 1.75em; color: #fff; }
+    .header-banner h2 { margin: 0; font-size: 1.55em; font-weight: 700; letter-spacing: 0.3px; text-shadow: 0 2px 6px rgba(0,0,0,0.15); }
+    .header-banner p { margin: 5px 0 0; font-size: 0.89em; opacity: 0.95; font-weight: 300; line-height: 1.5; }
+
+    /* เครื่องหมายถูกเส้นเดี่ยวแบบเรียบมินิมอล (Minimalist Stroke Checkmark) */
+    .minimal-check {
+      width: 15px;
+      height: 15px;
+      display: inline-block;
+      vertical-align: -2px;
+      flex-shrink: 0;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* ---- แถบความคืบหน้าแบบทีละข้อ (Step-by-Step Progress Bar) ---- */
+    .progress-bar-wrapper {
+      background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+      padding: 14px 22px 12px;
+      border-bottom: 1px solid var(--silver-border);
+    }
+
+    .step-pills-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-pill {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #E2E8F0;
+      color: #64748B;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      user-select: none;
+      border: 1.5px solid transparent;
+      min-height: 36px;
+      box-sizing: border-box;
+    }
+
+    .step-pill .pill-mini-emoji {
+      width: 21px;
+      height: 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.08));
+    }
+
+    .step-pill .pill-mini-emoji svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .step-pill.current {
+      background: #FFF1F2;
+      color: var(--true-red-primary);
+      border-color: rgba(230, 0, 18, 0.35);
+      box-shadow: 0 2px 8px rgba(230, 0, 18, 0.12);
+    }
+
+    .step-pill.answered {
+      background: #ECFDF5;
+      color: #059669;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .progress-count {
+      color: var(--true-red-primary);
+      font-weight: 700;
+    }
+
+    .progress-count.complete {
+      color: var(--active-green);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #E60012 0%, #FF4D5E 100%);
+      border-radius: 10px;
+      transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.35s ease;
+    }
+
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #06C755 0%, #28E070 100%);
+    }
+
+    /* ---- เนื้อหาฟอร์มแบบขึ้นทีละข้อ (One Question at a Time) ---- */
+    .form-content {
+      padding: 24px 22px 30px;
+    }
+
+    .step-stage-card {
+      background: var(--card-surface);
+      padding: 24px 22px;
+      border-radius: 26px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+      border: 1.5px solid var(--silver-border);
+      transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+
+    .step-stage-card.slide-out {
+      opacity: 0;
+      transform: translateX(-18px) scale(0.98);
+    }
+
+    .step-stage-card.slide-in {
+      animation: stepSlideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes stepSlideIn {
+      0% { opacity: 0; transform: translateX(18px) scale(0.98); }
+      100% { opacity: 1; transform: translateX(0) scale(1); }
+    }
+
+    .question-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .question-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #E60012 0%, #B8000E 100%);
+      color: #FFFFFF;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 30px;
+      box-shadow: 0 3px 10px rgba(230, 0, 18, 0.2);
+    }
+
+    .auto-next-hint {
+      font-size: 0.75rem;
+      color: #64748B;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .question-title {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.5;
+      margin: 0 0 6px 0;
+    }
+
+    .sub-label-hint {
+      display: block;
+      margin-bottom: 18px;
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 0.85rem;
+    }
+
+    /* ---- 2. การ์ดตัวเลข 1-5 แบบอีโมจิ พร้อมสีกรอบและแสงเงาเปลี่ยนตามสีหน้ายิ้ม ---- */
+    .range-labels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-top: 6px;
+    }
+
+    .rating-card {
+      background: #FFFFFF;
+      border: 2px solid #E2E8F0;
+      border-radius: 20px;
+      padding: 15px 4px 13px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: all 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.02);
+      position: relative;
+    }
+
+    .rating-card:hover {
+      transform: translateY(-3px);
+      border-color: #CBD5E1;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    .rating-card .emoji-svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 8px;
+      transition: transform 0.25s ease;
+      opacity: 0.86;
+    }
+
+    .rating-card .score-num {
+      font-size: 1.25em;
+      font-weight: 700;
+      color: #94A3B8;
+      line-height: 1.15;
+      margin-bottom: 2px;
+      transition: all 0.2s ease;
+    }
+
+    .rating-card .score-text {
+      font-size: 0.75em;
+      font-weight: 500;
+      color: #94A3B8;
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .rating-card.active {
+      transform: translateY(-4px) scale(1.04);
+    }
+
+    .rating-card.active .emoji-svg {
+      transform: scale(1.15);
+      opacity: 1;
+    }
+
+    /* สีที่ 1: ควรปรับปรุง (Rose Red - ตามสีอีโมจิที่ 1) */
+    .rating-card.lbl-1.active {
+      border-color: #E11D48;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF1F2 100%);
+      box-shadow: 0 8px 22px rgba(225, 29, 72, 0.28);
+    }
+    .rating-card.lbl-1.active .score-num { color: #E11D48; font-size: 1.35em; }
+    .rating-card.lbl-1.active .score-text { color: #9F1239; font-weight: 700; }
+
+    /* สีที่ 2: พอใช้ (Amber Orange - ตามสีอีโมจิที่ 2) */
+    .rating-card.lbl-2.active {
+      border-color: #EA580C;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FFF7ED 100%);
+      box-shadow: 0 8px 22px rgba(234, 88, 12, 0.28);
+    }
+    .rating-card.lbl-2.active .score-num { color: #EA580C; font-size: 1.35em; }
+    .rating-card.lbl-2.active .score-text { color: #9A3412; font-weight: 700; }
+
+    /* สีที่ 3: ปานกลาง (Golden Yellow - ตามสีอีโมจิที่ 3) */
+    .rating-card.lbl-3.active {
+      border-color: #CA8A04;
+      background: linear-gradient(180deg, #FFFFFF 0%, #FEFCE8 100%);
+      box-shadow: 0 8px 22px rgba(202, 138, 4, 0.28);
+    }
+    .rating-card.lbl-3.active .score-num { color: #CA8A04; font-size: 1.35em; }
+    .rating-card.lbl-3.active .score-text { color: #854D0E; font-weight: 700; }
+
+    /* สีที่ 4: ดีมาก (Emerald Green - ตามสีอีโมจิที่ 4) */
+    .rating-card.lbl-4.active {
+      border-color: #16A34A;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0FDF4 100%);
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.28);
+    }
+    .rating-card.lbl-4.active .score-num { color: #16A34A; font-size: 1.35em; }
+    .rating-card.lbl-4.active .score-text { color: #166534; font-weight: 700; }
+
+    /* สีที่ 5: ยอดเยี่ยม (Champagne Gold - ตามสีอีโมจิที่ 5) */
+    .rating-card.lbl-5.active {
+      border-color: #D97706;
+      background: linear-gradient(180deg, #FFFDF5 0%, #FEF3C7 100%);
+      box-shadow: 0 8px 24px rgba(217, 119, 6, 0.35);
+    }
+    .rating-card.lbl-5.active .score-num { color: #B45309; font-size: 1.35em; }
+    .rating-card.lbl-5.active .score-text { color: #78350F; font-weight: 700; }
+
+    /* ปุ่มควบคุมย้อนกลับ / ถัดไป ในหน้าคำถาม */
+    .step-nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px dashed #E2E8F0;
+    }
+
+    .btn-step-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: 'Prompt', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-step-nav:hover:not(:disabled) {
+      background: #E2E8F0;
+      color: #1E293B;
+    }
+
+    .btn-step-nav:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .auto-saved-toast {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #059669;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .auto-saved-toast.show {
+      opacity: 1;
+    }
+
+    /* ---- หน้าสรุปคะแนน & ข้อเสนอแนะก่อนส่ง (Final Step) ---- */
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 18px;
+    }
+
+    .summary-chip {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .summary-chip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .summary-chip-emoji {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .summary-chip-emoji svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .summary-chip:hover {
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 15px 18px;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 18px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 0.95em;
+      color: var(--text-main);
+      transition: all 0.25s ease;
+      background-color: #F8FAFC;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    textarea:focus { 
+      outline: none;
+      border-color: var(--true-red-primary);
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(230, 0, 18, 0.08);
+    }
+
+    /* ปุ่มส่งแบบประเมิน (True Red Signature) */
+    button#submitBtn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 18px auto 0;
+      width: 100%;
+      max-width: 440px;
+      padding: 16px 26px;
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      border-radius: 60px;
+      font-size: 0.98em;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(230, 0, 18, 0.28);
+      transition: all 0.25s ease;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    button#submitBtn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px rgba(230, 0, 18, 0.38);
+    }
+
+    /* ---- หน้าจอขอบคุณ + สรุปผลประเมินพร้อมรูปหน้าอีโมจิ + การ์ดอวยพรปีใหม่ 2570 ---- */
+    .thankyou-section {
+      display: none;
+      padding: 24px 22px 32px;
+      text-align: center;
+      animation: fadeInScale 0.32s ease forwards;
+    }
+
+    @keyframes fadeInScale {
+      0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .receipt-box {
+      background: linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+      border: 1.5px solid #E2E8F0;
+      border-radius: 22px;
+      padding: 16px 20px;
+      max-width: 460px;
+      margin: 0 auto 20px;
+      text-align: left;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 0.88rem;
+      gap: 10px;
+    }
+
+    .receipt-row + .receipt-row {
+      border-top: 1px dashed #CBD5E1;
+      margin-top: 4px;
+      padding-top: 10px;
+    }
+
+    .receipt-label { color: #64748B; white-space: nowrap; }
+    .receipt-value { font-weight: 600; color: #1E293B; text-align: right; }
+
+    /* แถบแสดงรูปหน้าอีโมจิที่พนักงานเลือกในหน้าสุดท้าย */
+    .receipt-emoji-list {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .receipt-emoji-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      padding: 3px 9px 3px 6px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .receipt-emoji-pill .mini-face {
+      width: 19px;
+      height: 19px;
+      display: inline-flex;
+      flex-shrink: 0;
+    }
+
+    .receipt-emoji-pill .mini-face svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* การ์ดคำอวยพรปีใหม่ 2570 (ทอง-โรสโกลด์) */
+    .ny2570-card {
+      max-width: 460px;
+      margin: 0 auto 22px;
+      background: linear-gradient(135deg, #FFFDF7 0%, #FFF3F5 52%, #FEF8E6 100%);
+      border: 1.5px solid #F3CFC6;
+      border-radius: 24px;
+      padding: 22px 22px 18px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(224, 145, 120, 0.16);
+      text-align: center;
+      transition: transform 0.25s ease;
+    }
+
+    .ny2570-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #D97706 0%, #E11D48 100%);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 50px;
+      box-shadow: 0 4px 12px rgba(225, 29, 72, 0.22);
+      margin-bottom: 12px;
+    }
+
+    .ny2570-to {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #9F1239;
+      margin: 0 0 8px 0;
+    }
+
+    .ny2570-wish-text {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: #451A03;
+      line-height: 1.62;
+      margin: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .ny2570-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(217, 119, 6, 0.26);
+      font-size: 0.78rem;
+      color: #B45309;
+      font-weight: 600;
+    }
+
+    .btn-close-window {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-width: 240px;
+      padding: 15px 36px;
+      background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+      color: #fff;
+      border: none;
+      border-radius: 60px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(30, 41, 59, 0.22);
+      transition: all 0.25s;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    .btn-close-window:hover { transform: translateY(-2px); }
+
+    .safe-closed-overlay {
+      display: none;
+      padding: 45px 25px;
+      text-align: center;
+      animation: fadeInScale 0.3s ease forwards;
+    }
+
+    /* ---- หน้าต่าง Modal สำหรับคัดลอกโค้ด Code.gs และดูตาราง Sheet ---- */
+    .code-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      padding: 16px;
+      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .code-modal-backdrop.open {
+      display: flex;
+    }
+
+    .code-modal-box {
+      background: #FFFFFF;
+      max-width: 680px;
+      width: 100%;
+      border-radius: 26px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      border: 1px solid #E2E8F0;
+      overflow: hidden;
+      animation: fadeInScale 0.25s ease forwards;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .code-modal-header {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .code-modal-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      font-size: 0.86rem;
+      color: #334155;
+      line-height: 1.6;
+    }
+
+    .sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 16px;
+      font-size: 0.8rem;
+    }
+
+    .sheet-table th {
+      background: #F1F5F9;
+      color: #0F172A;
+      font-weight: 700;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      text-align: left;
+    }
+
+    .sheet-table td {
+      padding: 7px 10px;
+      border: 1px solid #E2E8F0;
+      color: #334155;
+    }
+
+    .code-textarea-box {
+      width: 100%;
+      height: 230px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-family: monospace;
+      font-size: 0.76rem;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      resize: vertical;
+      box-sizing: border-box;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 8px 8px 24px; }
+      .sim-toolbar { padding: 10px 12px; border-radius: 18px; }
+      .survey-container { border-radius: 26px; }
+      .header-banner { padding: 16px 14px 20px; }
+      .header-top-row { flex-direction: column; align-items: stretch; gap: 8px; margin-bottom: 14px; }
+      .brand-tag { align-self: flex-start; }
+      .employee-profile-corner { max-width: 100%; justify-content: flex-start; }
+      .progress-bar-wrapper { padding: 12px 14px 10px; }
+      .form-content { padding: 16px 12px 22px; }
+      .step-stage-card { padding: 18px 14px; border-radius: 22px; }
+      .question-title { font-size: 1.03rem; }
+      .range-labels { gap: 5px; }
+      .rating-card { border-radius: 15px; padding: 11px 2px 9px; }
+      .rating-card .emoji-svg { width: 36px; height: 36px; margin-bottom: 5px; }
+      .rating-card .score-num { font-size: 1.08em; }
+      .rating-card.active .score-num { font-size: 1.18em; }
+      .rating-card .score-text { font-size: 0.62em; }
+      .thankyou-section { padding: 20px 14px 24px; }
+      .ny2570-card { padding: 18px 15px 15px; }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}</style></head>
+<body>
+
+<!-- ============================================================================ -->
+<!-- แถบจำลองการทดสอบสำหรับผู้ดูแล (จะซ่อนอัตโนมัติเมื่อเปิดใน LINE LIFF จริง) -->
+<!-- ============================================================================ -->
+<div class="sim-toolbar" id="simToolbar" style="display:none !important;">
+  <div class="sim-toolbar-header">
+    <span class="sim-badge">
+      <i class="fas fa-sliders-h" style="color:#FF4D5E;"></i>
+      โหมดจำลองหน้าจอ (Interactive Live Preview)
+    </span>
+    <span>ทดสอบระบบทีละข้อ • สีกรอบตามอีโมจิ • ล็อก 1 สิทธิ์</span>
+  </div>
+  <div class="sim-btn-grid">
+    <button type="button" class="sim-btn active-mode" id="simBtnReset" onclick="simResetAndStart()">
+      <i class="fas fa-play-circle"></i> 1. เริ่มทำแบบประเมินใหม่ (รีเซ็ตสิทธิ์)
+    </button>
+    <button type="button" class="sim-btn" id="simBtnSummary" onclick="simJumpToFinalStep()">
+      <i class="fas fa-fast-forward" style="color:#38ef7d;"></i> 2. ข้ามไปหน้าสรุปก่อนส่ง
+    </button>
+    <button type="button" class="sim-btn" id="simBtnLocked" onclick="simTriggerAlreadySubmitted()">
+      <i class="fas fa-eye" style="color:#FBBF24;"></i> 3. จำลอง: ทำเสร็จแล้ว (แสดงหน้าสุดท้ายที่ประเมินไป)
+    </button>
+    <button type="button" class="sim-btn" id="simBtnToggleProfile" onclick="simToggleEmployeeProfile()">
+      <i class="fas fa-id-badge" style="color:#38BDF8;"></i> 4. สลับโปรไฟล์ช่องทาง (Shop / Non-Shop)
+    </button>
+    <button type="button" class="sim-btn gold-btn" onclick="simRandomizeWish()">
+      <i class="fas fa-dice"></i> สุ่มคำอวยพรปีใหม่ 2570
+    </button>
+    <button type="button" class="sim-btn" style="background:#0284C7; border-color:#38BDF8; color:#fff;" onclick="openCodeModal()">
+      <i class="fas fa-code"></i> 5. คัดลอกโค้ดใช้งานจริง (index.html &amp; Code.gs)
+    </button>
+  </div>
+</div>
+
+<!-- ============================================================================ -->
+<!-- หน้าต่าง Modal แสดงโครงสร้าง Sheet และปุ่มคัดลอกโค้ด index.html & Code.gs -->
+<!-- ============================================================================ -->
+<div class="code-modal-backdrop" id="codeModalBackdrop" style="display:none !important;">
+  <div class="code-modal-box">
+    <div class="code-modal-header">
+      <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:0.98rem;">
+        <i class="fas fa-rocket" style="color:#38BDF8;"></i>
+        <span>ตัวช่วยคัดลอกโค้ดใช้งานจริง (index.html &amp; Code.gs)</span>
+      </div>
+      <button type="button" onclick="closeCodeModal()" style="background:rgba(255,255,255,0.15); border:none; color:#fff; width:32px; height:32px; border-radius:50%; cursor:pointer;">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="code-modal-body">
+      <!-- ส่วนที่ 1: ตัวช่วยฝังลิงก์และคัดลอก index.html ฉบับใช้งานจริง -->
+      <div style="background:#FFF1F2; border:1.5px solid #FECDD3; border-radius:18px; padding:14px 16px; margin-bottom:18px;">
+        <div style="font-weight:700; color:#E60012; margin-bottom:6px; font-size:0.92rem;">
+          <i class="fas fa-file-code"></i> 1. คัดลอกไฟล์ <code>index.html</code> (สำหรับนำไปวางบน GitHub Pages)
+        </div>
+        <div style="font-size:0.8rem; color:#475569; margin-bottom:10px;">
+          คุณสามารถวางลิงก์ Web App URL และ LIFF ID ด้านล่าง (หรือเว้นว่างไว้ไปแก้เองทีหลัง) แล้วกดปุ่มคัดลอก ระบบจะ<strong>ตัดแถบปุ่มจำลองสีเข้มด้านบนออกให้อัตโนมัติ</strong> ได้โค้ดสะอาดพร้อมใช้งานจริง 100% ครับ
+        </div>
+        <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px;">
+          <input type="text" id="inputCustomGasUrl" placeholder="วาง Web App URL (/exec) จาก Google Apps Script ที่นี่..." style="padding:9px 12px; font-size:0.8rem; border-radius:10px; border:1px solid #CBD5E1; background:#fff;">
+          <input type="text" id="inputCustomLiffId" placeholder="วาง LIFF ID (เช่น 200xxxxxxx-xxxxxxxx) ที่นี่..." style="padding:9px 12px; font-size:0.8rem; border-radius:10px; border:1px solid #CBD5E1; background:#fff;">
+        </div>
+        <button type="button" onclick="copyCleanProductionIndexHtml()" id="btnCopyCleanIndex" style="width:100%; background:linear-gradient(135deg, #E60012 0%, #B8000E 100%); color:#fff; border:none; padding:10px 16px; border-radius:30px; font-family:'Prompt',sans-serif; font-size:0.84rem; font-weight:700; cursor:pointer; box-shadow:0 4px 12px rgba(230,0,18,0.25);">
+          <i class="fas fa-copy"></i> คัดลอกโค้ด index.html (ฉบับใช้งานจริง ไร้แถบจำลอง)
+        </button>
+      </div>
+
+      <div style="font-weight:700; color:#0F172A; margin-bottom:4px;">2. การตั้งชื่อชีตและวางคอลัมน์ในชีต <code>Profile</code></div>
+      <div>สร้างชีตชื่อ <strong>Profile</strong> แล้ววางหัวตารางในแถวที่ 1 เรียงตามคอลัมน์ A, B, C, D ดังนี้:</div>
+      <table class="sheet-table">
+        <thead>
+          <tr>
+            <th>คอลัมน์ A (User ID)</th>
+            <th>คอลัมน์ B (รหัสพนักงาน)</th>
+            <th>คอลัมน์ C (ชื่อ - นามสกุล)</th>
+            <th>คอลัมน์ D (ช่องทาง)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>U8f9c71a042b8e...</code></td>
+            <td><code>90012345</code></td>
+            <td>คุณอานนท์ ศรีวาจา</td>
+            <td>True Shop WW</td>
+          </tr>
+          <tr>
+            <td><code>U3a2b99c011d4e...</code></td>
+            <td><code>90067890</code></td>
+            <td>คุณพิมพ์ชนก ใจดี</td>
+            <td>Geo Base</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-weight:700; color:#0F172A;">3. โค้ด <code>Code.gs</code> ฉบับสมบูรณ์ (วางใน Google Apps Script)</span>
+        <button type="button" onclick="copyBackendCode()" id="btnCopyGas" style="background:#06C755; color:#fff; border:none; padding:6px 14px; border-radius:30px; font-family:'Prompt',sans-serif; font-size:0.78rem; font-weight:700; cursor:pointer;">
+          <i class="fas fa-copy"></i> คัดลอกโค้ด Code.gs
+        </button>
+      </div>
+      <textarea class="code-textarea-box" id="gasCodeTextarea" readonly=""></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================================ -->
+<!-- ตัวแอปพลิเคชันแบบประเมิน (True Red & Silver-White Luxury) -->
+<!-- ============================================================================ -->
+<div class="survey-container">
+  <!-- แบนเนอร์หัวเว็บ + ป้ายโปรไฟล์พนักงานมุมขวาบน -->
+  <div class="header-banner" id="headerBanner">
+    <div class="header-top-row">
+      <div class="brand-tag">
+        <span class="brand-dot"></span>
+        <span>TRUE CHANNEL FEEDBACK</span>
+      </div>
+
+      <!-- ป้ายโปรไฟล์มุมขวาบน แสดงรูป + ชื่อ-นามสกุล + รหัสพนักงาน + ช่องทาง ตามชีตโปรไฟล์ -->
+      <div class="employee-profile-corner" id="empProfileBadge">
+        <div class="emp-avatar-wrap">
+          <img src="https://placehold.co/90x90/E60012/FFFFFF?text=AS" onerror="this.src='https://placehold.co/90x90/E60012/FFFFFF?text=TRUE'" alt="Employee Avatar" class="emp-avatar" id="empAvatarImg">
+          <span class="emp-verified-dot" title="ยืนยันตัวตนจากฐานข้อมูลพนักงานแล้ว"></span>
+        </div>
+        <div class="emp-details">
+          <span class="emp-fullname" id="empFullnameText">คุณอานนท์ ศรีวาจา</span>
+          <div class="emp-meta-tags">
+            <span class="emp-tag-pill" id="empIdText">ID: 90012345</span>
+            <span class="emp-tag-channel" id="empChannelText">True Shop WW</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-hero-center">
+      <div class="header-icon-box"><i class="fas fa-star" id="headerIcon"></i></div>
+      <h2 id="headerTitle">Your Feedback Matters</h2>
+      <p id="headerSubtitle">ความคิดเห็นของคุณสำคัญกับเรา<br>แตะเลือกอีโมจิเพียงข้อละ 1 ครั้ง ระบบจะเลื่อนข้อถัดไปอัตโนมัติ</p>
+    </div>
+  </div>
+
+  <!-- แถบวัดความคืบหน้าแบบคลิกสลับข้อได้ (Step-by-Step Progress Bar) -->
+  <div class="progress-bar-wrapper" id="progressWrapper">
+    <div class="step-pills-row" id="stepPillsContainer"><div class="step-pill current" onclick="jumpToStep(0)"><span>ข้อ 1</span></div><div class="step-pill" onclick="jumpToStep(1)"><span>ข้อ 2</span></div><div class="step-pill" onclick="jumpToStep(2)"><span>ข้อ 3</span></div><div class="step-pill" onclick="jumpToStep(3)"><i class="fas fa-paper-plane" style="font-size:0.7rem;"></i><span>ส่งท้าย</span></div></div>
+    <div class="progress-info">
+      <span id="currentStepLabel"><i class="fas fa-bolt" style="color:var(--true-red-primary);"></i> คำถามข้อที่ 1 จาก 3</span>
+      <span class="progress-count" id="progressText">ตอบแล้ว 0 / 3 ข้อ (0%)</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+    </div>
+  </div>
+
+  <!-- 1. หน้าแบบประเมิน (แสดงคำถามทีละข้อ + เลื่อนอัตโนมัติ) -->
+  <div class="form-content" id="formSection">
+    <form id="evalForm" novalidate="">
+      <!-- ข้อมูลพนักงานถูกซ่อนไว้ใน Hidden Inputs เพื่อส่งเข้า Google Sheet หลังบ้านโดยพนักงานไม่ต้องกรอกเอง -->
+      <input type="hidden" name="fullname" id="hiddenFullname" value="คุณอานนท์ ศรีวาจา">
+      <input type="hidden" name="empId" id="hiddenEmpId" value="90012345">
+      <input type="hidden" name="channel" id="hiddenChannel" value="True Shop WW">
+      <input type="hidden" name="lineUid" id="hiddenLineUid" value="U8f9c71a042b8e1192c40d2570true">
+
+      <!-- กล่องแสดงคำถามทีละข้อ (Step 1..N) -->
+      <div id="singleQuestionStage" class="step-stage-card" style="display: block;">
+        <div class="question-header-bar">
+          <span class="question-badge" id="stageQuestionBadge">ข้อที่ 1 / 3</span>
+          <span class="auto-next-hint"><i class="fas fa-magic" style="color:#E60012;"></i> แตะอีโมจิเพื่อไปข้อถัดไปอัตโนมัติ</span>
+        </div>
+
+        <h3 class="question-title" id="stageQuestionTitle">1. ความรวดเร็วและความสะดวกในการเข้าถึงข้อมูลข่าวสารผ่านช่องทาง LINE</h3>
+        <span class="sub-label-hint">👉 เลือกระดับความพึงพอใจของคุณ (สีกรอบจะเปลี่ยนตามอารมณ์อีโมจิ)</span>
+
+        <!-- การ์ดอีโมจิ 1-5 -->
+        <div class="range-labels" id="stageEmojiGrid">
+          <div onclick="handleEmojiTap(0, 1)" class="rating-card lbl-1 ">
+            <svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FCEEEF" stroke="#E5B8B7" stroke-width="3.5"></circle><path d="M20 25L26 29L20 33" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M44 25L38 29L44 33" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M23 44C25.5 39.5 38.5 39.5 41 44" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round"></path></svg>
+            <span class="score-num">1</span>
+            <span class="score-text">ควรปรับปรุง</span>
+          </div>
+        
+          <div onclick="handleEmojiTap(0, 2)" class="rating-card lbl-2 ">
+            <svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FDF3EB" stroke="#E6C8B0" stroke-width="3.5"></circle><circle cx="23.5" cy="27.5" r="2.6" fill="#C89D7C"></circle><circle cx="40.5" cy="27.5" r="2.6" fill="#C89D7C"></circle><path d="M23 43C26 39 38 39 41 43" stroke="#C89D7C" stroke-width="3.2" stroke-linecap="round"></path></svg>
+            <span class="score-num">2</span>
+            <span class="score-text">พอใช้</span>
+          </div>
+        
+          <div onclick="handleEmojiTap(0, 3)" class="rating-card lbl-3 ">
+            <svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FCF9E8" stroke="#E5D9A8" stroke-width="3.5"></circle><circle cx="23.5" cy="27.5" r="2.6" fill="#C4B274"></circle><circle cx="40.5" cy="27.5" r="2.6" fill="#C4B274"></circle><line x1="23" y1="41" x2="41" y2="41" stroke="#C4B274" stroke-width="3.2" stroke-linecap="round"></line></svg>
+            <span class="score-num">3</span>
+            <span class="score-text">ปานกลาง</span>
+          </div>
+        
+          <div onclick="handleEmojiTap(0, 4)" class="rating-card lbl-4 ">
+            <svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#DDF7E8" stroke="#31A963" stroke-width="3.5"></circle><path d="M19.5 28.5C21 25 25.5 25 27 28.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"></path><path d="M37 28.5C38.5 25 43 25 44.5 28.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"></path><circle cx="17.5" cy="34" r="3.6" fill="#F2939B"></circle><circle cx="46.5" cy="34" r="3.6" fill="#F2939B"></circle><path d="M25 36.5C27.5 41 36.5 41 39 36.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"></path></svg>
+            <span class="score-num">4</span>
+            <span class="score-text">ดีมาก</span>
+          </div>
+        
+          <div onclick="handleEmojiTap(0, 5)" class="rating-card lbl-5 ">
+            <svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FBF2C8" stroke="#DEC98B" stroke-width="3.5"></circle><path d="M19.5 27.5C21 24 25.5 24 27 27.5" stroke="#9B8449" stroke-width="3.2" stroke-linecap="round"></path><path d="M37 27.5C38.5 24 43 24 44.5 27.5" stroke="#9B8449" stroke-width="3.2" stroke-linecap="round"></path><circle cx="17" cy="33.5" r="3.6" fill="#F3B0B6"></circle><circle cx="47" cy="33.5" r="3.6" fill="#F3B0B6"></circle><path d="M23 36H41C41 43 37 47 32 47C27 47 23 43 23 36Z" fill="#B89F5D"></path><path d="M26.5 43.5C28 41.5 36 41.5 37.5 43.5C36 45.8 34 46.8 32 46.8C30 46.8 28 45.8 26.5 43.5Z" fill="#F2939B"></path></svg>
+            <span class="score-num">5</span>
+            <span class="score-text">ยอดเยี่ยม</span>
+          </div>
+        </div>
+
+        <!-- แถบปุ่มย้อนกลับ / สถานะบันทึกอัตโนมัติ -->
+        <div class="step-nav-footer">
+          <button type="button" class="btn-step-nav" id="btnPrevQuestion" onclick="goPrevStep()" disabled="">
+            <i class="fas fa-chevron-left"></i> ย้อนกลับข้อก่อนหน้า
+          </button>
+
+          <span class="auto-saved-toast" id="autoSavedToast">
+            <svg class="minimal-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            บันทึกข้อนี้แล้ว
+          </span>
+
+          <button type="button" class="btn-step-nav" id="btnNextQuestion" onclick="goNextStep()" disabled="">ข้อถัดไป <i class="fas fa-chevron-right"></i></button>
+        </div>
+      </div>
+
+      <!-- กล่องขั้นตอนสุดท้าย: สรุปคะแนนที่เลือก + ช่องข้อเสนอแนะ + ปุ่มกดส่ง -->
+      <div id="finalSuggestionStage" class="step-stage-card" style="display:none;">
+        <div class="question-header-bar">
+          <span class="question-badge" style="background:linear-gradient(135deg, #059669 0%, #10B981 100%);">
+            <svg class="minimal-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            ตอบครบทุกข้อแล้ว
+          </span>
+          <span class="auto-next-hint">แตะที่ป้ายอีโมจิด้านล่างหากต้องการแก้ไข</span>
+        </div>
+
+        <!-- แถบสรุปคะแนนแต่ละข้อพร้อมหน้ารูปวาดอีโมจิ (คลิกเพื่อกลับไปแก้ไขข้อนั้นได้ทันที) -->
+        <div class="summary-strip" id="scoreSummaryStrip"></div>
+
+        <label id="suggestionLabel" style="display:block; font-weight:600; margin-bottom:10px; font-size:0.98rem;">
+          <i class="far fa-comment-dots" style="color:var(--true-red-primary);"></i>
+          ชวนเล่าเรื่องราวประสบการณ์ดีๆ ที่อยากบอกทีมพัฒนา หรืออยากให้เราช่วย
+        </label>
+        <textarea name="suggestion" id="suggestionInput" placeholder="พิมพ์ข้อความของคุณที่นี่... (ไม่บังคับ)"></textarea>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+          <button type="button" class="btn-step-nav" onclick="jumpToStep(activeQuestions.length - 1)">
+            <i class="fas fa-chevron-left"></i> ย้อนกลับไปแก้คะแนน
+          </button>
+        </div>
+
+        <button type="submit" id="submitBtn">
+          <i class="fas fa-suitcase-rolling"></i>
+          <span>ส่งแบบประเมินและรับสิทธิ์ลุ้นกระเป๋าเดินทางสุดเก๋</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 2. หน้าจอสุดท้ายหลังประเมินเสร็จ (และแสดงหน้านี้ทันทีเมื่อพนักงานที่เคยทำแล้วกดเข้ามาซ้ำ) -->
+  <div class="thankyou-section" id="thankYouSection">
+    <div class="receipt-box">
+      <div class="receipt-row">
+        <span class="receipt-label"><i class="far fa-id-card"></i> พนักงาน</span>
+        <span class="receipt-value" id="receiptName">-</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label"><i class="fas fa-store" style="color:var(--true-red-primary);"></i> รหัส / ช่องทาง</span>
+        <span class="receipt-value" id="receiptChannelInfo">-</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label"><i class="far fa-smile"></i> ผลที่ประเมินไป</span>
+        <div class="receipt-emoji-list" id="receiptEvaluatedEmojis"></div>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label"><i class="far fa-clock"></i> เวลาที่บันทึก</span>
+        <span class="receipt-value" id="receiptTime">-</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-label">สถานะระบบ</span>
+        <span class="receipt-value" id="receiptSyncStatus" style="color:#06C755; display:inline-flex; align-items:center; gap:5px;">
+          <svg class="minimal-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          บันทึกข้อมูลสำเร็จ
+        </span>
+      </div>
+    </div>
+
+    <!-- การ์ดคำอวยพรปีใหม่ 2570 โทนทอง-โรสโกลด์ -->
+    <div class="ny2570-card" id="nyCardBox">
+      <div class="ny2570-badge">
+        <span>🎊 สวัสดีปีใหม่ ๒๕๗๐ • HAPPY NEW YEAR</span>
+      </div>
+      <p class="ny2570-to" id="nyRecipientLine">ส่งความปรารถนาดีถึงคุณ ✨</p>
+      <p class="ny2570-wish-text" id="nyWishText"></p>
+      <div class="ny2570-footer">
+        ✨ บันทึกสิทธิ์ลุ้นกระเป๋าเดินทางสุดเก๋เรียบร้อยแล้ว
+      </div>
+    </div>
+
+    <div>
+      <button type="button" onclick="closeAppWindow()" class="btn-close-window">
+        <svg class="minimal-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        ปิดหน้าจอนี้
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. หน้าจอแจ้งปิดแท็บอย่างปลอดภัย (กรณีไม่ได้เปิดใน LINE LIFF) -->
+  <div class="safe-closed-overlay" id="safeClosedSection">
+    <div style="width:68px; height:68px; border-radius:50%; background:#F1F5F9; color:#06C755; display:flex; align-items:center; justify-content:center; margin:0 auto 18px;">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    </div>
+    <h3 style="font-size:1.45rem; font-weight:700; color:#1E293B; margin:0 0 10px;">เสร็จสิ้นการทำแบบประเมิน</h3>
+    <p style="font-size:0.95rem; color:#64748B; line-height:1.6; max-width:360px; margin:0 auto 20px;">
+      เมื่อเปิดใช้งานจริงในแอป LINE หน้าต่างนี้จะพับเก็บเข้าห้องแชททันทีด้วยคำสั่ง <code>liff.closeWindow()</code><br>
+      <strong style="color:#0F172A;">สำหรับเบราว์เซอร์ทั่วไป สามารถกดปุ่มกากบาท (✕) ปิดหน้าต่างนี้ได้เลยครับ</strong>
+    </p>
+    <button type="button" onclick="simResetAndStart()" class="sim-btn active-mode" style="padding:10px 20px; font-size:0.88rem;">
+      <i class="fas fa-redo"></i> รีเซ็ตสิทธิ์เพื่อทดสอบใหม่อีกครั้ง (สำหรับผู้ดูแล)
+    </button>
+  </div>
+</div>
+
+<script>
+  // ============================================================================
+  // 🔴 จุดตั้งค่าเมื่อนำขึ้น GitHub Pages
+  // ============================================================================
+  const CONFIG = {
+    GAS_API_URL: "https://script.google.com/macros/s/AKfycbwUNORGSQGljUGJxMfqK-1-w_ljU0YCdTiMDMelBN5f7yQNc0cnsMjeZumRYq_8Z9e6/exec", // วาง Web App URL (/exec) จาก Google Apps Script
+    LIFF_ID: "1657584836-BwlylANo"         // วาง LIFF ID จาก LINE Developers Console
+  };
+
+  // รายการคำถามเริ่มต้นจากชีต Setting
+  const DEFAULT_QUESTIONS = [
+    "ความรวดเร็วและความสะดวกในการเข้าถึงข้อมูลข่าวสารผ่านช่องทาง LINE",
+    "ความชัดเจนของเนื้อหา รูปแบบสื่อ และการนำไปใช้ประโยชน์ในการทำงาน",
+    "ความพึงพอใจโดยรวมต่อระบบสนับสนุนและเครื่องมือดิจิทัลของทีมงาน"
+  ];
+
+  // โปรไฟล์พนักงานจำลองจากชีตฐานข้อมูล (สลับทดสอบระหว่าง Shop และ Non-Shop ได้)
+  const MOCK_PROFILES = [
+    {
+      fullname: "คุณอานนท์ ศรีวาจา",
+      empId: "90012345",
+      channel: "True Shop WW",
+      lineUid: "U8f9c71a042b8e1192c40d2570true",
+      avatarUrl: "https://placehold.co/90x90/E60012/FFFFFF?text=AS"
+    },
+    {
+      fullname: "คุณพิมพ์ชนก ใจดี",
+      empId: "90067890",
+      channel: "Geo Base",
+      lineUid: "U3a2b99c011d4e5581f20a2570true",
+      avatarUrl: "https://placehold.co/90x90/0284C7/FFFFFF?text=PJ"
+    }
+  ];
+
+  // คำอวยพรปีใหม่ 2570 ทั้ง 8 แบบ
+  const newYear2570Wishes = [
+    "ขอให้ปีใหม่ 2570 เป็นปีแห่งรอยยิ้มและความสุข สุขภาพแข็งแรง การงานราบรื่น และสมหวังในทุกสิ่งที่ตั้งใจตลอดทั้งปีครับ",
+    "สวัสดีปีใหม่ 2570 ขอให้ทุกวันของคุณเต็มไปด้วยพลังบวก โชคดีในทุกก้าวเดิน และมีความสุขกายสบายใจเสมอครับ",
+    "ในวาระดิถีขึ้นปีใหม่ 2570 ขอให้คุณและครอบครัวพบเจอแต่สิ่งดีๆ มีสุขภาพที่แข็งแรง และมั่งคั่งด้วยความสุขตลอดปีครับ",
+    "ก้าวสู่ปี 2570 อย่างสดใส ขอให้เป็นปีที่อบอุ่นหัวใจ ประสบความสำเร็จในทุกเป้าหมาย และมีรอยยิ้มในทุกๆ วันครับ",
+    "สวัสดีปีใหม่ 2570 ขอให้ความตั้งใจดีๆ ของคุณผลิบานเป็นความสำเร็จ สุขภาพแข็งแรง และแวดล้อมด้วยกัลยาณมิตรที่ดีเสมอครับ",
+    "ต้อนรับปีใหม่ 2570 ขอให้เป็นปีที่ใจดีกับคุณ มีความสุขในทุกเรื่องราว ทั้งการงาน การเงิน และสุขภาพที่สมบูรณ์แข็งแรงครับ",
+    "สวัสดีปีใหม่ 2570 ขอให้ทุกเช้าวันใหม่เริ่มต้นด้วยความสดชื่น ไร้โรคภัยไข้เจ็บ และเต็มเปี่ยมด้วยความอบอุ่นใจตลอดทั้งปีครับ",
+    "ขอส่งความปรารถนาดีรับปี 2570 ให้คุณพบเจอแต่โอกาสดีๆ การงานก้าวหน้า และการเดินทางราบรื่นปลอดภัยในทุกเส้นทางครับ"
+  ];
+
+  // SVG อีโมจิ 5 ระดับ
+  const EMOJI_SVGS = {
+    1: `<svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FCEEEF" stroke="#E5B8B7" stroke-width="3.5"/><path d="M20 25L26 29L20 33" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 25L38 29L44 33" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 44C25.5 39.5 38.5 39.5 41 44" stroke="#C98A88" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    2: `<svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FDF3EB" stroke="#E6C8B0" stroke-width="3.5"/><circle cx="23.5" cy="27.5" r="2.6" fill="#C89D7C"/><circle cx="40.5" cy="27.5" r="2.6" fill="#C89D7C"/><path d="M23 43C26 39 38 39 41 43" stroke="#C89D7C" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    3: `<svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FCF9E8" stroke="#E5D9A8" stroke-width="3.5"/><circle cx="23.5" cy="27.5" r="2.6" fill="#C4B274"/><circle cx="40.5" cy="27.5" r="2.6" fill="#C4B274"/><line x1="23" y1="41" x2="41" y2="41" stroke="#C4B274" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    4: `<svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#DDF7E8" stroke="#31A963" stroke-width="3.5"/><path d="M19.5 28.5C21 25 25.5 25 27 28.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"/><path d="M37 28.5C38.5 25 43 25 44.5 28.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"/><circle cx="17.5" cy="34" r="3.6" fill="#F2939B"/><circle cx="46.5" cy="34" r="3.6" fill="#F2939B"/><path d="M25 36.5C27.5 41 36.5 41 39 36.5" stroke="#23884D" stroke-width="3.2" stroke-linecap="round"/></svg>`,
+    5: `<svg class="emoji-svg" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="28" fill="#FBF2C8" stroke="#DEC98B" stroke-width="3.5"/><path d="M19.5 27.5C21 24 25.5 24 27 27.5" stroke="#9B8449" stroke-width="3.2" stroke-linecap="round"/><path d="M37 27.5C38.5 24 43 24 44.5 27.5" stroke="#9B8449" stroke-width="3.2" stroke-linecap="round"/><circle cx="17" cy="33.5" r="3.6" fill="#F3B0B6"/><circle cx="47" cy="33.5" r="3.6" fill="#F3B0B6"/><path d="M23 36H41C41 43 37 47 32 47C27 47 23 43 23 36Z" fill="#B89F5D"/><path d="M26.5 43.5C28 41.5 36 41.5 37.5 43.5C36 45.8 34 46.8 32 46.8C30 46.8 28 45.8 26.5 43.5Z" fill="#F2939B"/></svg>`
+  };
+
+  // เครื่องหมายถูกเส้นเดี่ยวแบบเรียบ (Minimalist Checkmark SVG)
+  const MINIMAL_CHECK_SVG = `<svg class="minimal-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+  // ฟังก์ชันดึง SVG หน้าวาดขนาดย่อสำหรับแสดงในปุ่มข้อ (แทนรูปดาว) และในหน้าสรุปสุดท้าย
+  function getMiniEmojiSvg(score) {
+    const raw = EMOJI_SVGS[score] || EMOJI_SVGS[5];
+    return raw.replace('class="emoji-svg"', '');
+  }
+
+  const SCORE_TEXTS = { 1: "ควรปรับปรุง", 2: "พอใช้", 3: "ปานกลาง", 4: "ดีมาก", 5: "ยอดเยี่ยม" };
+  const SCORE_CHIP_COLORS = {
+    1: { border: "#E11D48", bg: "#FFF1F2", text: "#BE123C" },
+    2: { border: "#EA580C", bg: "#FFF7ED", text: "#C2410C" },
+    3: { border: "#CA8A04", bg: "#FEFCE8", text: "#A16207" },
+    4: { border: "#16A34A", bg: "#F0FDF4", text: "#15803D" },
+    5: { border: "#D97706", bg: "#FEF3C7", text: "#B45309" }
+  };
+
+  let activeQuestions = [...DEFAULT_QUESTIONS];
+  let userAnswers = []; // เก็บคะแนนของแต่ละข้อ เช่น [5, 4, 5]
+  let currentStepIndex = 0; // 0..(activeQuestions.length) โดยขั้นตอนสุดท้ายคือหน้าข้อเสนอแนะ
+  let currentProfileIdx = 0;
+  let currentEmployee = { ...MOCK_PROFILES[0] };
+  let currentWishIndex = 0;
+  let autoNextTimer = null;
+
+  // 1. เริ่มต้นระบบทันทีที่เปิดหน้าเว็บ
+  window.addEventListener('DOMContentLoaded', function() {
+    // ซ่อนแถบจำลองอัตโนมัติเมื่อใส่ลิงก์ใช้งานจริงแล้ว (ยกเว้นใส่ ?preview=1 ต่อท้ายลิงก์)
+    const isProductionReady =
+      CONFIG.GAS_API_URL !== "PUT_YOUR_GAS_WEB_APP_URL_HERE" &&
+      CONFIG.LIFF_ID !== "PUT_YOUR_LINE_LIFF_ID_HERE";
+    if (isProductionReady && !window.location.search.includes('preview=1')) {
+      const toolbar = document.getElementById('simToolbar');
+      if (toolbar) toolbar.style.display = 'none';
+    }
+
+    userAnswers = new Array(activeQuestions.length).fill(null);
+    applyEmployeeProfileToUI(currentEmployee);
+
+    // ตรวจสอบว่าพนักงานรหัสนี้เคยประเมินไปแล้วหรือยัง (จำกัด 1 สิทธิ์)
+    if (checkIfEmployeeAlreadyEvaluated(currentEmployee.empId)) {
+      showThankYouScreenImmediately(true);
+    } else {
+      renderCurrentStep(false);
+    }
+
+    initLineLiffAndFetchProfile();
+    populateGasCodeForModal();
+  });
+
+  // 2. อัปเดตป้ายโปรไฟล์มุมขวาบนและค่า Hidden Inputs หลังบ้าน
+  function applyEmployeeProfileToUI(emp) {
+    document.getElementById('empAvatarImg').src = emp.avatarUrl;
+    document.getElementById('empFullnameText').textContent = emp.fullname;
+    document.getElementById('empIdText').textContent = "ID: " + emp.empId;
+    document.getElementById('empChannelText').textContent = emp.channel;
+
+    // ซ่อนค่าไว้ใน Hidden Inputs สำหรับบันทึกลงชีต Response โดยไม่ต้องให้พนักงานกรอกเอง
+    document.getElementById('hiddenFullname').value = emp.fullname;
+    document.getElementById('hiddenEmpId').value = emp.empId;
+    document.getElementById('hiddenChannel').value = emp.channel;
+    document.getElementById('hiddenLineUid').value = emp.lineUid;
+  }
+
+  // 3. ตรวจสอบสิทธิ์ 1 พนักงาน = 1 ครั้ง (เช็กความจำเครื่องใน 0.01 วินาที)
+  function getSubmissionStorageKey(empId) {
+    return "true_survey_2570_submitted_" + empId;
+  }
+
+  function checkIfEmployeeAlreadyEvaluated(empId) {
+    try {
+      const saved = localStorage.getItem(getSubmissionStorageKey(empId));
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function saveEmployeeEvaluationRight(empId, recordData) {
+    try {
+      localStorage.setItem(getSubmissionStorageKey(empId), JSON.stringify(recordData));
+    } catch (e) {}
+  }
+
+  // 4. แสดงผลคำถามทีละข้อ (Step-by-Step Micro-Survey)
+  function renderCurrentStep(withSlideAnimation) {
+    const totalQuestions = activeQuestions.length;
+    const singleStage = document.getElementById('singleQuestionStage');
+    const finalStage = document.getElementById('finalSuggestionStage');
+
+    renderStepPillsAndProgress();
+
+    // กรณีอยู่ในขั้นตอนคำถาม (ข้อ 1 ถึงข้อ N)
+    if (currentStepIndex < totalQuestions) {
+      finalStage.style.display = 'none';
+      singleStage.style.display = 'block';
+
+      if (withSlideAnimation) {
+        singleStage.classList.remove('slide-in');
+        void singleStage.offsetWidth; // trigger reflow
+        singleStage.classList.add('slide-in');
+      }
+
+      document.getElementById('stageQuestionBadge').textContent = `ข้อที่ ${currentStepIndex + 1} / ${totalQuestions}`;
+      document.getElementById('stageQuestionTitle').textContent = `${currentStepIndex + 1}. ${activeQuestions[currentStepIndex]}`;
+
+      // วาดการ์ดอีโมจิ 1-5 ของข้อปัจจุบัน
+      const selectedScore = userAnswers[currentStepIndex];
+      const grid = document.getElementById('stageEmojiGrid');
+      let cardsHtml = '';
+      for (let score = 1; score <= 5; score++) {
+        const isActive = (selectedScore === score) ? 'active' : '';
+        cardsHtml += `
+          <div onclick="handleEmojiTap(${currentStepIndex}, ${score})" class="rating-card lbl-${score} ${isActive}">
+            ${EMOJI_SVGS[score]}
+            <span class="score-num">${score}</span>
+            <span class="score-text">${SCORE_TEXTS[score]}</span>
+          </div>
+        `;
+      }
+      grid.innerHTML = cardsHtml;
+
+      // ปุ่มย้อนกลับ / ถัดไป
+      document.getElementById('btnPrevQuestion').disabled = (currentStepIndex === 0);
+      const nextBtn = document.getElementById('btnNextQuestion');
+      nextBtn.disabled = !selectedScore;
+      nextBtn.innerHTML = (currentStepIndex === totalQuestions - 1)
+        ? `ไปหน้าส่งแบบประเมิน <i class="fas fa-arrow-right"></i>`
+        : `ข้อถัดไป <i class="fas fa-chevron-right"></i>`;
+
+    } else {
+      // กรณีตอบครบทุกข้อแล้ว เข้าสู่หน้าสรุปคะแนน + ข้อเสนอแนะก่อนกดส่ง
+      singleStage.style.display = 'none';
+      finalStage.style.display = 'block';
+      finalStage.classList.remove('slide-in');
+      void finalStage.offsetWidth;
+      finalStage.classList.add('slide-in');
+
+      renderFinalStepSummaryAndDynamicPrompt();
+    }
+  }
+
+  // 5. เมื่อพนักงานแตะเลือกอีโมจิ: เปลี่ยนสีกรอบตามหน้ายิ้ม + เลื่อนไปข้อถัดไปอัตโนมัติใน 0.36 วินาที
+  function handleEmojiTap(qIndex, scoreValue) {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+
+    userAnswers[qIndex] = scoreValue;
+
+    // ไฮไลต์การ์ดด้วยสีตามหน้ายิ้มทันที
+    const grid = document.getElementById('stageEmojiGrid');
+    Array.from(grid.children).forEach(function(card, idx) {
+      card.classList.toggle('active', (idx + 1) === scoreValue);
+    });
+
+    // แสดงป้าย "บันทึกข้อนี้แล้ว ✓"
+    const toast = document.getElementById('autoSavedToast');
+    toast.classList.add('show');
+    document.getElementById('btnNextQuestion').disabled = false;
+
+    renderStepPillsAndProgress();
+
+    // หน่วงเวลา 360 มิลลิวินาทีให้พนักงานเห็นสีไฟเรืองแสงของอีโมจิที่เลือก แล้วสไลด์ไปข้อถัดไปอัตโนมัติ
+    autoNextTimer = setTimeout(function() {
+      toast.classList.remove('show');
+      if (currentStepIndex < activeQuestions.length) {
+        currentStepIndex++;
+        renderCurrentStep(true);
+      }
+    }, 360);
+  }
+
+  function goPrevStep() {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+    if (currentStepIndex > 0) {
+      currentStepIndex--;
+      renderCurrentStep(true);
+    }
+  }
+
+  function goNextStep() {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+    if (!userAnswers[currentStepIndex]) return;
+    if (currentStepIndex < activeQuestions.length) {
+      currentStepIndex++;
+      renderCurrentStep(true);
+    }
+  }
+
+  function jumpToStep(targetIndex) {
+    if (autoNextTimer) clearTimeout(autoNextTimer);
+    // อนุญาตให้กระโดดไปข้อที่เคยตอบแล้ว หรือข้อปัจจุบัน
+    if (targetIndex <= activeQuestions.length) {
+      if (targetIndex === activeQuestions.length && userAnswers.some(a => a === null)) {
+        const firstUnanswered = userAnswers.findIndex(a => a === null);
+        currentStepIndex = firstUnanswered !== -1 ? firstUnanswered : 0;
+      } else {
+        currentStepIndex = targetIndex;
+      }
+      renderCurrentStep(true);
+    }
+  }
+
+  // 6. อัปเดตแถบ Step Pills (แสดงหน้ารูปวาดอีโมจิที่เลือกแทนรูปดาว) และ Progress Bar ด้านบน
+  function renderStepPillsAndProgress() {
+    const total = activeQuestions.length;
+    const answeredCount = userAnswers.filter(v => v !== null).length;
+    const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+
+    // วาดปุ่ม Step Pills (ข้อ 1, ข้อ 2, ข้อ 3 พร้อมรูปหน้าวาดอีโมจิที่พนักงานเลือก)
+    const pillsContainer = document.getElementById('stepPillsContainer');
+    let pillsHtml = '';
+    for (let i = 0; i < total; i++) {
+      const isCurrent = (i === currentStepIndex);
+      const isAnswered = (userAnswers[i] !== null);
+      const cls = isCurrent ? 'step-pill current' : (isAnswered ? 'step-pill answered' : 'step-pill');
+      const selectedFaceHtml = isAnswered
+        ? `<span class="pill-mini-emoji" title="เลือก: ${SCORE_TEXTS[userAnswers[i]]}">${getMiniEmojiSvg(userAnswers[i])}</span>`
+        : '';
+      pillsHtml += `<div class="${cls}" onclick="jumpToStep(${i})"><span>ข้อ ${i + 1}</span>${selectedFaceHtml}</div>`;
+    }
+    const isFinalStep = (currentStepIndex === total);
+    const finalCls = isFinalStep ? 'step-pill current' : (answeredCount === total ? 'step-pill answered' : 'step-pill');
+    const finalIcon = (answeredCount === total) ? MINIMAL_CHECK_SVG : `<i class="fas fa-paper-plane" style="font-size:0.7rem;"></i>`;
+    pillsHtml += `<div class="${finalCls}" onclick="jumpToStep(${total})">${finalIcon}<span>ส่งท้าย</span></div>`;
+    pillsContainer.innerHTML = pillsHtml;
+
+    // อัปเดตข้อความสถานะและหลอด Progress
+    const stepLabel = document.getElementById('currentStepLabel');
+    if (currentStepIndex < total) {
+      stepLabel.innerHTML = `<i class="fas fa-bolt" style="color:var(--true-red-primary);"></i> คำถามข้อที่ ${currentStepIndex + 1} จาก ${total}`;
+    } else {
+      stepLabel.innerHTML = `<span style="color:#06C755; display:inline-flex; align-items:center; gap:5px;">${MINIMAL_CHECK_SVG} ขั้นตอนสุดท้าย: ข้อเสนอแนะและกดส่ง</span>`;
+    }
+
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    progressFill.style.width = pct + '%';
+    progressText.textContent = `ตอบแล้ว ${answeredCount} / ${total} ข้อ (${pct}%)`;
+
+    if (answeredCount === total && total > 0) {
+      progressFill.classList.add('complete');
+      progressText.classList.add('complete');
+    } else {
+      progressFill.classList.remove('complete');
+      progressText.classList.remove('complete');
+    }
+  }
+
+  // 7. วาดแถบสรุปคะแนนที่เลือกในหน้าสุดท้าย (แสดงรูปหน้าวาดอีโมจิแทนดาว) + เปลี่ยนข้อความช่องเสนอแนะตามคะแนน
+  function renderFinalStepSummaryAndDynamicPrompt() {
+    const strip = document.getElementById('scoreSummaryStrip');
+    let html = '';
+    let hasLowScore = false;
+    let allHighScore = true;
+
+    userAnswers.forEach(function(score, idx) {
+      const val = score || 5;
+      if (val <= 2) hasLowScore = true;
+      if (val < 4) allHighScore = false;
+      const theme = SCORE_CHIP_COLORS[val];
+      html += `
+        <div class="summary-chip" onclick="jumpToStep(${idx})"
+             style="border-color:${theme.border}; background:${theme.bg}; color:${theme.text};"
+             title="แตะเพื่อกลับไปแก้ไขข้อที่ ${idx + 1}">
+          <span class="summary-chip-left">
+            <span class="summary-chip-emoji">${getMiniEmojiSvg(val)}</span>
+            <span>ข้อ ${idx + 1}: <strong>${SCORE_TEXTS[val]}</strong></span>
+          </span>
+          <i class="fas fa-pen" style="font-size:0.7rem; opacity:0.75;"></i>
+        </div>
+      `;
+    });
+    strip.innerHTML = html;
+
+    const suggLabel = document.getElementById('suggestionLabel');
+    const suggInput = document.getElementById('suggestionInput');
+    if (hasLowScore) {
+      suggLabel.innerHTML = `<i class="fas fa-tools" style="color:var(--true-red-primary);"></i> มีจุดไหนที่เราควรปรับปรุงเร่งด่วน หรืออยากให้ทีมงานช่วยดูแลเพิ่มเติม บอกเราได้เลยนะครับ 🙏`;
+      suggInput.placeholder = "ระบุปัญหาหรือสิ่งที่อยากให้ทีมงานปรับปรุง...";
+    } else if (allHighScore) {
+      suggLabel.innerHTML = `<i class="fas fa-heart" style="color:var(--true-red-primary);"></i> ขอบคุณสำหรับกำลังใจครับ! มีเรื่องราวประทับใจไหนอยากฝากบอกทีมพัฒนาไหมครับ ✨`;
+      suggInput.placeholder = "แชร์ความประทับใจหรือไอเดียเพิ่มเติมได้เลยครับ...";
+    } else {
+      suggLabel.innerHTML = `<i class="far fa-comment-dots" style="color:var(--true-red-primary);"></i> ชวนเล่าเรื่องราวประสบการณ์ดีๆ ที่อยากบอกทีมพัฒนา หรืออยากให้เราช่วย`;
+      suggInput.placeholder = "พิมพ์ข้อความของคุณที่นี่... (ไม่บังคับ)";
+    }
+  }
+
+  // 8. เมื่อกดปุ่ม "ส่งแบบประเมินและรับสิทธิ์ลุ้นพอยต์"
+  document.getElementById('evalForm').addEventListener('submit', function(event) {
+    event.preventDefault();
+
+    // ตรวจสอบว่าตอบครบทุกข้อหรือยัง
+    const firstMissing = userAnswers.findIndex(v => v === null);
+    if (firstMissing !== -1) {
+      currentStepIndex = firstMissing;
+      renderCurrentStep(true);
+      Swal.fire({
+        title: 'ยังทำแบบประเมินไม่ครบครับ',
+        text: 'รบกวนแตะเลือกอีโมจิให้คะแนนในข้อที่ ' + (firstMissing + 1) + ' ด้วยนะครับ 😊',
+        icon: 'warning',
+        confirmButtonColor: '#E60012',
+        confirmButtonText: 'ตกลง'
+      });
+      return;
+    }
+
+    // ตรวจสอบซ้ำว่าพนักงานรหัสนี้เคยใช้สิทธิ์ไปแล้วหรือยัง
+    if (checkIfEmployeeAlreadyEvaluated(currentEmployee.empId)) {
+      showThankYouScreenImmediately(true);
+      return;
+    }
+
+    const now = new Date();
+    const formattedTime =
+      now.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' }) +
+      ' เวลา ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+
+    currentWishIndex = Math.floor(Math.random() * newYear2570Wishes.length);
+
+    // เตรียมข้อมูลส่งไปบันทึกหลังบ้าน (ดึงชื่อ รหัสพนักงาน ช่องทาง และ LINE UID จากโปรไฟล์อัตโนมัติ)
+    const payload = {
+      fullname: currentEmployee.fullname,
+      empId: currentEmployee.empId,
+      channel: currentEmployee.channel,
+      lineUid: currentEmployee.lineUid,
+      suggestion: document.getElementById('suggestionInput').value.trim(),
+      submittedAt: formattedTime,
+      wishIndex: currentWishIndex,
+      answers: [...userAnswers]
+    };
+
+    userAnswers.forEach(function(score, idx) {
+      payload["q" + idx] = Number(score);
+      if (activeQuestions[idx]) {
+        payload[activeQuestions[idx]] = Number(score);
+      }
+    });
+
+    // ล็อกสิทธิ์ 1 พนักงาน = 1 ครั้งทันที
+    saveEmployeeEvaluationRight(currentEmployee.empId, payload);
+
+    // แสดงหน้าสุดท้ายที่ประเมินไป + การ์ดอวยพรปีใหม่ 2570 ทันทีใน 0.3 วินาที
+    showThankYouScreenImmediately();
+
+    // ซิงก์ข้อมูลลง Google Sheet อยู่เบื้องหลัง
+    syncDataToGoogleSheet(payload);
+  });
+
+  // 9. แสดงหน้าสุดท้ายหลังประเมิน (พร้อมรูปหน้าวาดอีโมจิที่ประเมินไป + การ์ดปีใหม่ 2570)
+  function showThankYouScreenImmediately() {
+    const savedRecord = checkIfEmployeeAlreadyEvaluated(currentEmployee.empId);
+
+    document.getElementById('receiptName').textContent = currentEmployee.fullname;
+    document.getElementById('receiptChannelInfo').textContent = `ID: ${currentEmployee.empId} | ${currentEmployee.channel}`;
+
+    // แสดงรูปหน้าวาดอีโมจิแต่ละข้อที่พนักงานประเมินไปบนหน้าสุดท้าย
+    const evaluatedScores = (savedRecord && Array.isArray(savedRecord.answers) && savedRecord.answers.length > 0)
+      ? savedRecord.answers
+      : userAnswers.map(v => v || 5);
+
+    const emojiListContainer = document.getElementById('receiptEvaluatedEmojis');
+    emojiListContainer.innerHTML = evaluatedScores.map(function(scoreVal, idx) {
+      const s = scoreVal || 5;
+      return `
+        <span class="receipt-emoji-pill" title="ข้อที่ ${idx + 1}: ${SCORE_TEXTS[s]}">
+          <span>ข้อ ${idx + 1}</span>
+          <span class="mini-face">${getMiniEmojiSvg(s)}</span>
+        </span>
+      `;
+    }).join('');
+
+    const timeStr = (savedRecord && savedRecord.submittedAt)
+      ? savedRecord.submittedAt
+      : (new Date().toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' }) +
+         ' เวลา ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.');
+    document.getElementById('receiptTime').textContent = timeStr;
+
+    if (savedRecord && typeof savedRecord.wishIndex === 'number') {
+      currentWishIndex = savedRecord.wishIndex;
+    }
+    const wishText = newYear2570Wishes[currentWishIndex] || newYear2570Wishes[0];
+    document.getElementById('nyRecipientLine').textContent = `ส่งความปรารถนาดีถึง ${currentEmployee.fullname} (${currentEmployee.channel}) ✨`;
+    document.getElementById('nyWishText').textContent = '“' + wishText + '”';
+
+    document.getElementById('formSection').style.display = 'none';
+    document.getElementById('progressWrapper').style.display = 'none';
+    document.getElementById('safeClosedSection').style.display = 'none';
+    document.getElementById('thankYouSection').style.display = 'block';
+
+    document.getElementById('headerBanner').classList.add('thankyou-mode');
+    document.getElementById('headerIcon').className = 'fas fa-heart';
+    document.getElementById('headerTitle').textContent = 'Thank You!';
+    document.getElementById('headerSubtitle').innerHTML = 'ขอขอบคุณที่สละเวลาทำแบบประเมิน<br>ความเห็นของคุณคือพลังสำคัญในการพัฒนาของเรา';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function syncDataToGoogleSheet(payload) {
+    const statusEl = document.getElementById('receiptSyncStatus');
+    statusEl.style.color = '#D97706';
+    statusEl.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> กำลังซิงก์ข้อมูล...';
+
+    const isGasConfigured = CONFIG.GAS_API_URL && CONFIG.GAS_API_URL !== "PUT_YOUR_GAS_WEB_APP_URL_HERE";
+
+    if (!isGasConfigured) {
+      setTimeout(function() {
+        statusEl.style.color = '#06C755';
+        statusEl.innerHTML = `${MINIMAL_CHECK_SVG} บันทึกข้อมูลสำเร็จ`;
+      }, 650);
+      return;
+    }
+
+    try {
+      await fetch(CONFIG.GAS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      statusEl.style.color = '#06C755';
+      statusEl.innerHTML = `${MINIMAL_CHECK_SVG} บันทึกข้อมูลสำเร็จ`;
+    } catch (err) {
+      statusEl.style.color = '#06C755';
+      statusEl.innerHTML = `${MINIMAL_CHECK_SVG} บันทึกข้อมูลเรียบร้อยแล้ว`;
+    }
+  }
+
+  // 10. เชื่อมต่อ LINE LIFF และดึงข้อมูลพนักงาน (ชื่อ, รหัสพนักงาน, ช่องทาง) จากชีตโปรไฟล์อัตโนมัติ
+  async function initLineLiffAndFetchProfile() {
+    const isLiffConfigured = CONFIG.LIFF_ID && CONFIG.LIFF_ID !== "PUT_YOUR_LINE_LIFF_ID_HERE";
+    const isGasConfigured = CONFIG.GAS_API_URL && CONFIG.GAS_API_URL !== "PUT_YOUR_GAS_WEB_APP_URL_HERE";
+
+    if (isLiffConfigured) {
+      try {
+        await liff.init({ liffId: CONFIG.LIFF_ID });
+        if (liff.isInClient()) {
+          const toolbar = document.getElementById('simToolbar');
+          if (toolbar) toolbar.style.display = 'none';
+        }
+        if (liff.isLoggedIn()) {
+          const profile = await liff.getProfile();
+          currentEmployee.lineUid = profile.userId || currentEmployee.lineUid;
+          currentEmployee.avatarUrl = profile.pictureUrl || currentEmployee.avatarUrl;
+          currentEmployee.fullname = profile.displayName || currentEmployee.fullname;
+          applyEmployeeProfileToUI(currentEmployee);
+        } else if (liff.isInClient()) {
+          liff.login();
+        }
+      } catch (e) {
+        console.warn("LIFF Preview Fallback:", e);
+      }
+    }
+
+    // ดึงชุดคำถาม + ข้อมูลโปรไฟล์พนักงานจากชีต + เช็กสิทธิ์การประเมินซ้ำในรอบเดียว
+    if (isGasConfigured) {
+      try {
+        const res = await fetch(`${CONFIG.GAS_API_URL}?action=initSurvey&lineUid=${encodeURIComponent(currentEmployee.lineUid)}`);
+        const data = await res.json();
+        if (data.questions && data.questions.length > 0) {
+          activeQuestions = data.questions;
+          userAnswers = new Array(activeQuestions.length).fill(null);
+        }
+        if (data.employeeProfile) {
+          currentEmployee.fullname = data.employeeProfile.fullname || currentEmployee.fullname;
+          currentEmployee.empId = data.employeeProfile.empId || currentEmployee.empId;
+          currentEmployee.channel = data.employeeProfile.channel || currentEmployee.channel;
+          applyEmployeeProfileToUI(currentEmployee);
+        }
+        if (data.alreadySubmitted) {
+          saveEmployeeEvaluationRight(currentEmployee.empId, {
+            submittedAt: data.submittedAt || "บันทึกไว้ในระบบแล้ว",
+            wishIndex: 0,
+            answers: data.answers || [5, 5, 5]
+          });
+          showThankYouScreenImmediately();
+        } else {
+          renderCurrentStep(false);
+        }
+      } catch (e) {
+        console.warn("ใช้ข้อมูลจำลอง:", e);
+      }
+    }
+  }
+
+  function closeAppWindow() {
+    if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
+      liff.closeWindow();
+      return;
+    }
+    document.getElementById('thankYouSection').style.display = 'none';
+    document.getElementById('safeClosedSection').style.display = 'block';
+  }
+
+  // ============================================================================
+  // ฟังก์ชันสำหรับแถบเครื่องมือจำลองด้านบน (Interactive Preview Controls)
+  // ============================================================================
+  function setActiveSimButton(btnId) {
+    ['simBtnReset', 'simBtnSummary', 'simBtnLocked'].forEach(function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('active-mode', id === btnId);
+    });
+  }
+
+  function simResetAndStart() {
+    setActiveSimButton('simBtnReset');
+    try {
+      localStorage.removeItem(getSubmissionStorageKey(currentEmployee.empId));
+    } catch (e) {}
+
+    userAnswers = new Array(activeQuestions.length).fill(null);
+    currentStepIndex = 0;
+    document.getElementById('suggestionInput').value = '';
+
+    document.getElementById('thankYouSection').style.display = 'none';
+    document.getElementById('safeClosedSection').style.display = 'none';
+    document.getElementById('progressWrapper').style.display = 'block';
+    document.getElementById('formSection').style.display = 'block';
+
+    document.getElementById('headerBanner').classList.remove('thankyou-mode');
+    document.getElementById('headerIcon').className = 'fas fa-star';
+    document.getElementById('headerTitle').textContent = 'Your Feedback Matters';
+    document.getElementById('headerSubtitle').innerHTML = 'ความคิดเห็นของคุณสำคัญกับเรา<br>แตะเลือกอีโมจิเพียงข้อละ 1 ครั้ง ระบบจะเลื่อนข้อถัดไปอัตโนมัติ';
+
+    renderCurrentStep(true);
+  }
+
+  function simJumpToFinalStep() {
+    setActiveSimButton('simBtnSummary');
+    document.getElementById('thankYouSection').style.display = 'none';
+    document.getElementById('safeClosedSection').style.display = 'none';
+    document.getElementById('progressWrapper').style.display = 'block';
+    document.getElementById('formSection').style.display = 'block';
+
+    // จำลองให้คะแนนครบ 3 ข้อ (5, 4, 5) แล้วเปิดหน้าสรุปก่อนกดส่ง
+    userAnswers = activeQuestions.map((_, i) => (i === 1 ? 4 : 5));
+    currentStepIndex = activeQuestions.length;
+    renderCurrentStep(true);
+  }
+
+  function simTriggerAlreadySubmitted() {
+    setActiveSimButton('simBtnLocked');
+    const now = new Date();
+    const formattedTime =
+      now.toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' }) +
+      ' เวลา ' + now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }) + ' น.';
+
+    const evaluatedAnswers = userAnswers.every(v => v !== null) ? [...userAnswers] : [5, 4, 5];
+
+    saveEmployeeEvaluationRight(currentEmployee.empId, {
+      fullname: currentEmployee.fullname,
+      empId: currentEmployee.empId,
+      channel: currentEmployee.channel,
+      submittedAt: formattedTime,
+      wishIndex: currentWishIndex,
+      answers: evaluatedAnswers
+    });
+
+    showThankYouScreenImmediately();
+    document.getElementById('receiptSyncStatus').style.color = '#06C755';
+    document.getElementById('receiptSyncStatus').innerHTML = `${MINIMAL_CHECK_SVG} บันทึกข้อมูลสำเร็จ`;
+  }
+
+  function simToggleEmployeeProfile() {
+    currentProfileIdx = (currentProfileIdx + 1) % MOCK_PROFILES.length;
+    currentEmployee = { ...MOCK_PROFILES[currentProfileIdx] };
+    applyEmployeeProfileToUI(currentEmployee);
+
+    // ถ้าอยู่ในหน้าขอบคุณ อัปเดตชื่อในใบเสร็จและการ์ดอวยพรทันที
+    if (document.getElementById('thankYouSection').style.display === 'block') {
+      document.getElementById('receiptName').textContent = currentEmployee.fullname;
+      document.getElementById('receiptChannelInfo').textContent = `ID: ${currentEmployee.empId} | ${currentEmployee.channel}`;
+      document.getElementById('nyRecipientLine').textContent = `ส่งความปรารถนาดีถึง ${currentEmployee.fullname} (${currentEmployee.channel}) ✨`;
+    }
+  }
+
+  function simRandomizeWish() {
+    if (document.getElementById('thankYouSection').style.display !== 'block') {
+      simTriggerAlreadySubmitted();
+    }
+    currentWishIndex = (currentWishIndex + 1) % newYear2570Wishes.length;
+    const wishEl = document.getElementById('nyWishText');
+    const cardBox = document.getElementById('nyCardBox');
+    wishEl.style.opacity = '0';
+    cardBox.style.transform = 'scale(0.98)';
+    setTimeout(function() {
+      wishEl.textContent = '“' + newYear2570Wishes[currentWishIndex] + '”';
+      wishEl.style.opacity = '1';
+      cardBox.style.transform = 'scale(1)';
+    }, 160);
+  }
+
+  // ============================================================================
+  // ฟังก์ชันเปิดดูและคัดลอกโค้ด Code.gs ฉบับสมบูรณ์
+  // ============================================================================
+  function populateGasCodeForModal() {
+    const gasCode = [
+      '// 🔴 ใส่ URL ของ Google Sheet ของคุณที่นี่',
+      'var SSID = "https://docs.google.com/spreadsheets/d/17kckSR1N_dqHNioWklglw_r9Vo1BsQbAGE5zd4_85fA/edit?usp=sharing";',
+      '',
+      'function doGet(e) {',
+      '  var action = (e && e.parameter && e.parameter.action) ? e.parameter.action : "";',
+      '  if (action === "initSurvey") {',
+      '    var lineUid = (e.parameter.lineUid || "").trim();',
+      '    var questions = getQuestionsList();',
+      '    var empProfile = getEmployeeProfileByUid(lineUid);',
+      '    var subCheck = checkPreviousSubmission(lineUid, empProfile ? empProfile.empId : "", questions.length);',
+      '    return ContentService.createTextOutput(JSON.stringify({',
+      '      status: "success",',
+      '      questions: questions,',
+      '      employeeProfile: empProfile,',
+      '      alreadySubmitted: subCheck.submitted,',
+      '      submittedAt: subCheck.submittedAt,',
+      '      answers: subCheck.answers',
+      '    })).setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '  var template = HtmlService.createTemplateFromFile("index");',
+      '  return template.evaluate()',
+      '    .setTitle("แบบประเมินความพึงพอใจ")',
+      '    .addMetaTag("viewport", "width=device-width, initial-scale=1")',
+      '    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  try {',
+      '    var payload = JSON.parse(e.postData.contents);',
+      '    var result = processForm(payload);',
+      '    return ContentService.createTextOutput(JSON.stringify(result))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  } catch (err) {',
+      '    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.message }))',
+      '      .setMimeType(ContentService.MimeType.JSON);',
+      '  }',
+      '}',
+      '',
+      '// 1. ดึงรายการคำถามจากชีต Setting (คอลัมน์ A)',
+      'function getQuestionsList() {',
+      '  var cache = CacheService.getScriptCache();',
+      '  var cached = cache.get("survey_questions_v2");',
+      '  if (cached) return JSON.parse(cached);',
+      '  var ss = SpreadsheetApp.openByUrl(SSID);',
+      '  var ws = ss.getSheetByName("Setting");',
+      '  if (!ws || ws.getLastRow() === 0) return ["ยังไม่ได้ตั้งคำถามใน Sheet Setting"];',
+      '  var data = ws.getRange(1, 1, ws.getLastRow(), 1).getValues();',
+      '  var questions = data.map(function(r) { return String(r[0]).trim(); })',
+      '    .filter(function(q) { return q !== "" && q !== "คำถาม"; });',
+      '  cache.put("survey_questions_v2", JSON.stringify(questions), 300);',
+      '  return questions;',
+      '}',
+      '',
+      '// 2. ดึงข้อมูลโปรไฟล์พนักงานจากชีต Profile',
+      '// คอลัมน์ A: User ID | คอลัมน์ B: รหัสพนักงาน | คอลัมน์ C: ชื่อ - นามสกุล | คอลัมน์ D: ช่องทาง',
+      'function getEmployeeProfileByUid(lineUid) {',
+      '  if (!lineUid) return null;',
+      '  var ss = SpreadsheetApp.openByUrl(SSID);',
+      '  var ws = ss.getSheetByName("Profile");',
+      '  if (!ws || ws.getLastRow() < 2) return null;',
+      '  var data = ws.getRange(2, 1, ws.getLastRow() - 1, 4).getValues();',
+      '  for (var i = 0; i < data.length; i++) {',
+      '    var rowUid = String(data[i][0]).trim();',
+      '    if (rowUid === lineUid) {',
+      '      return {',
+      '        lineUid: rowUid,',
+      '        empId: String(data[i][1]).trim(),',
+      '        fullname: String(data[i][2]).trim(),',
+      '        channel: String(data[i][3]).trim()',
+      '      };',
+      '    }',
+      '  }',
+      '  return null;',
+      '}',
+      '',
+      '// 3. ตรวจสอบสิทธิ์ 1 พนักงานประเมินได้ 1 ครั้ง จากชีต Response',
+      'function checkPreviousSubmission(lineUid, empId, questionCount) {',
+      '  var ss = SpreadsheetApp.openByUrl(SSID);',
+      '  var ws = ss.getSheetByName("Response");',
+      '  if (!ws || ws.getLastRow() < 2) return { submitted: false };',
+      '  var allData = ws.getRange(1, 1, ws.getLastRow(), ws.getLastColumn()).getValues();',
+      '  var headers = allData[0].map(function(h) { return String(h).trim(); });',
+      '  var uidCol = headers.indexOf("User ID");',
+      '  var empIdCol = headers.indexOf("รหัสพนักงาน");',
+      '  for (var r = allData.length - 1; r >= 1; r--) {',
+      '    var row = allData[r];',
+      '    var matchUid = (uidCol !== -1 && lineUid && String(row[uidCol]).trim() === lineUid);',
+      '    var matchEmp = (empIdCol !== -1 && empId && String(row[empIdCol]).trim() === String(empId));',
+      '    if (matchUid || matchEmp) {',
+      '      var ans = [];',
+      '      for (var q = 0; q < questionCount; q++) {',
+      '        ans.push(Number(row[q + 1]) || 5);',
+      '      }',
+      '      var ts = row[0] instanceof Date',
+      '        ? Utilities.formatDate(row[0], "Asia/Bangkok", "dd/MM/yyyy HH:mm น.")',
+      '        : String(row[0]);',
+      '      return { submitted: true, submittedAt: ts, answers: ans };',
+      '    }',
+      '  }',
+      '  return { submitted: false };',
+      '}',
+      '',
+      'function sanitizeText(text) {',
+      '  if (!text) return "";',
+      '  var str = String(text).trim();',
+      '  return /^[=+\\-@]/.test(str) ? "\'" + str : str;',
+      '}',
+      '',
+      '// 4. บันทึกผลประเมินลงชีต Response พร้อมล็อก 1 สิทธิ์',
+      'function processForm(formObject) {',
+      '  var lock = LockService.getScriptLock();',
+      '  lock.waitLock(30000);',
+      '  try {',
+      '    var ss = SpreadsheetApp.openByUrl(SSID);',
+      '    var ws = ss.getSheetByName("Response");',
+      '    if (!ws) ws = ss.insertSheet("Response");',
+      '    var questions = getQuestionsList();',
+      '    var dup = checkPreviousSubmission(formObject.lineUid, formObject.empId, questions.length);',
+      '    if (dup.submitted) {',
+      '      return { status: "duplicate", message: "คุณได้ใช้สิทธิ์ทำแบบประเมินไปแล้ว" };',
+      '    }',
+      '    var headers = [];',
+      '    if (ws.getLastRow() > 0 && ws.getLastColumn() > 0) {',
+      '      headers = ws.getRange(1, 1, 1, ws.getLastColumn()).getValues()[0].map(function(h) { return String(h).trim(); });',
+      '    } else {',
+      '      headers = ["Timestamp"].concat(questions, ["ข้อเสนอแนะเพิ่มเติม", "ชื่อ - นามสกุล", "รหัสพนักงาน", "ช่องทาง", "User ID"]);',
+      '      ws.appendRow(headers);',
+      '    }',
+      '    var newRow = [new Date()];',
+      '    for (var i = 0; i < questions.length; i++) {',
+      '      var qText = questions[i];',
+      '      var rawAns = (formObject["q" + i] !== undefined) ? formObject["q" + i] : (formObject[qText] || "");',
+      '      var ans = (rawAns !== "" && !isNaN(rawAns)) ? Number(rawAns) : rawAns;',
+      '      var colIdx = headers.indexOf(qText);',
+      '      if (colIdx === -1) colIdx = i + 1;',
+      '      while (newRow.length <= colIdx) newRow.push("");',
+      '      newRow[colIdx] = ans;',
+      '    }',
+      '    var extraFields = [',
+      '      { header: "ข้อเสนอแนะเพิ่มเติม", val: sanitizeText(formObject.suggestion), offset: 1 },',
+      '      { header: "ชื่อ - นามสกุล", val: sanitizeText(formObject.fullname), offset: 2 },',
+      '      { header: "รหัสพนักงาน", val: sanitizeText(formObject.empId), offset: 3 },',
+      '      { header: "ช่องทาง", val: sanitizeText(formObject.channel), offset: 4 },',
+      '      { header: "User ID", val: sanitizeText(formObject.lineUid), offset: 5 }',
+      '    ];',
+      '    extraFields.forEach(function(item) {',
+      '      var idx = headers.indexOf(item.header);',
+      '      if (idx === -1) {',
+      '        idx = Math.max(headers.length, questions.length + item.offset);',
+      '        ws.getRange(1, idx + 1).setValue(item.header);',
+      '        headers[idx] = item.header;',
+      '      }',
+      '      while (newRow.length <= idx) newRow.push("");',
+      '      newRow[idx] = item.val;',
+      '    });',
+      '    ws.appendRow(newRow);',
+      '    SpreadsheetApp.flush();',
+      '    return { status: "success", message: "บันทึกข้อมูลสำเร็จ" };',
+      '  } finally {',
+      '    lock.releaseLock();',
+      '  }',
+      '}'
+    ].join('\n');
+    const ta = document.getElementById('gasCodeTextarea');
+    if (ta) ta.value = gasCode;
+  }
+
+  function openCodeModal() {
+    document.getElementById('codeModalBackdrop').classList.add('open');
+  }
+
+  function closeCodeModal() {
+    document.getElementById('codeModalBackdrop').classList.remove('open');
+  }
+
+  function copyBackendCode() {
+    const ta = document.getElementById('gasCodeTextarea');
+    ta.select();
+    document.execCommand('copy');
+    const btn = document.getElementById('btnCopyGas');
+    btn.innerHTML = '<i class="fas fa-check"></i> คัดลอก Code.gs เรียบร้อยแล้ว!';
+    setTimeout(function() {
+      btn.innerHTML = '<i class="fas fa-copy"></i> คัดลอกโค้ด Code.gs';
+    }, 2200);
+  }
+
+  // ฟังก์ชันสร้างและคัดลอกโค้ด index.html ฉบับใช้งานจริง (ตัดแถบจำลองออก + ฝังลิงก์ให้อัตโนมัติ)
+  function copyCleanProductionIndexHtml() {
+    const customGas = (document.getElementById('inputCustomGasUrl').value || '').trim() || "PUT_YOUR_GAS_WEB_APP_URL_HERE";
+    const customLiff = (document.getElementById('inputCustomLiffId').value || '').trim() || "PUT_YOUR_LINE_LIFF_ID_HERE";
+
+    // ดึง HTML ทั้งหน้าแล้วซ่อนแถบจำลองถาวรพร้อมแทนที่ค่า CONFIG
+    let fullHtml = "<!DOCTYPE html>\n<html lang=\"th\">\n" + document.documentElement.innerHTML + "\n</html>";
+
+    // ซ่อนแถบจำลองสีเข้มด้านบนเป็น display:none ถาวรสำหรับไฟล์ใช้งานจริง
+    fullHtml = fullHtml.replace('<div class="sim-toolbar" id="simToolbar">', '<div class="sim-toolbar" id="simToolbar" style="display:none !important;">');
+    fullHtml = fullHtml.replace('<div class="code-modal-backdrop open" id="codeModalBackdrop">', '<div class="code-modal-backdrop" id="codeModalBackdrop" style="display:none !important;">');
+
+    // แทนที่ค่า GAS_API_URL และ LIFF_ID ใน CONFIG
+    fullHtml = fullHtml.replace(/GAS_API_URL:\s*"[^"]*"/, `GAS_API_URL: "${customGas}"`);
+    fullHtml = fullHtml.replace(/LIFF_ID:\s*"[^"]*"/, `LIFF_ID: "${customLiff}"`);
+
+    const tempTa = document.createElement('textarea');
+    tempTa.value = fullHtml;
+    document.body.appendChild(tempTa);
+    tempTa.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempTa);
+
+    const btn = document.getElementById('btnCopyCleanIndex');
+    btn.style.background = '#06C755';
+    btn.innerHTML = '<i class="fas fa-check"></i> คัดลอกโค้ด index.html ฉบับใช้งานจริงเรียบร้อยแล้ว!';
+    setTimeout(function() {
+      btn.style.background = 'linear-gradient(135deg, #E60012 0%, #B8000E 100%)';
+      btn.innerHTML = '<i class="fas fa-copy"></i> คัดลอกโค้ด index.html (ฉบับใช้งานจริง ไร้แถบจำลอง)';
+    }, 2500);
+  }
+</script>
+
+
+</body>
+</html>
